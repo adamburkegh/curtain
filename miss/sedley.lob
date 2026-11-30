@@ -1,0 +1,28 @@
+#Miss Sedley
+
+_Of Amelia, who, as the author warns us, is not a heroine, and who is
+not to be underrated on that account._
+
+Amelia is Becky's schoolfriend and hostess, and the kindest
+#Society reader in the set. She is pleased to see her own things worn
+and likes modesty, and she has no opinion of governesses except that
+her friend is one. A kind reader is not a useful one at Vauxhall: her
+approval is easy to win and moves nobody else.
+
+She shares a directory with #Miss Sharp, as the two girls shared a
+coach out of Chiswick Mall.
+
+    const MISS_SEDLEY: Reader = {
+      id: 'amelia-sedley',
+      name: 'Miss Sedley',
+      tastes: { borrowed: 2, modest: 2, muslin: 1 },
+    };
+
+~example
+    MISS_SEDLEY.tastes['borrowed'] > 0
+
+---
+
+#References
+    #Society
+    #Miss Sharp

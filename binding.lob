@@ -1,0 +1,24 @@
+#Pen And Pencil Sketches
+
+Seed project for a Regency deckbuilder set in Thackeray's extended
+universe, in which reading and dressing for society is the puzzle.
+The overview is curtain.lob; the opening level is
+vauxhall/gardens.lob.
+
+The build hook converts the assembled playbill to JavaScript, embeds the
+plates it names and puts it in the template, giving one dist/index.html
+that plays in a browser with no server.
+
+---
+
+#Binding
+    ~language typescript
+    ~external playbill.html.tmpl
+    ~external data/plates/rbc0370.jpg
+    ~external data/plates/rbc0450.jpg
+    ~external data/plates/rbc0466.jpg
+    ~external data/plates/rbc0661.jpg
+    ~external data/plates/vanityfair02_n7.jpg
+    ~external data/plates/vanityfair02_n25.jpg
+    ~external data/plates/vanityfair02_n28.jpg
+    ~on-build build-page.ts

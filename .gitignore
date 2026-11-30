@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# Build output (notlob build)
+dist/
+
+# Generated reference (notlob docs)
+notlob-docs/
+
+# Claude Code local settings
+.claude/

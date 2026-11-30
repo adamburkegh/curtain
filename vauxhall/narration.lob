@@ -1,0 +1,338 @@
+#Vauxhall Narration
+
+_In which the Manager, finding that the public was not there at the
+time, explains himself at length._
+
+What the player reads at #Vauxhall Gardens, beyond the Manager's four
+remarks. A player cannot be expected to know the novel or the period,
+so the text says who everyone is, what is at stake and why a thing
+mattered. The glosses with modern equivalents are the ones the overview
+promises for early levels.
+
+    function para(...parts: readonly string[]): string {
+      return parts.join(' ');
+    }
+
+##Setting The Scene
+
+    const PROLOGUE: readonly string[] = [
+      para(
+        'It is the summer of 1813. Miss Rebecca Sharp is nineteen, an',
+        'orphan, and cleverer than anybody she has met. Her schoolfriend',
+        'Amelia Sedley had her to stay for a week, and the week has been made',
+        'to stretch. When it ends she must go and be a governess: too good to',
+        'eat with the servants, not good enough to eat with the family, and',
+        'no reason it should ever stop.',
+      ),
+      para(
+        'There is one way out. Amelia has a brother, Joseph, late Collector of',
+        'Boggley Wollah in Bengal, and home in London for his liver. He is',
+        'rich, fat, shy and unmarried. Other girls have a mother to see to',
+        'these things. Miss Sharp is seeing to it herself, and has got so far',
+        'that all she needs is for him to ask.',
+      ),
+      para(
+        'Tonight the party goes to Vauxhall, the pleasure gardens across the',
+        'river, where there are lamps in the trees, a band, supper in open',
+        'boxes, and long dark walks for those who have something to say.',
+        'You will dress Miss Sharp and choose how she behaves. What people',
+        'make of it is their affair.',
+      ),
+    ];
+
+    const CAST: readonly string[] = [
+      para(
+        'Mr Joseph Sedley is the object. He loves India, anything showy, and',
+        'being listened to. A woman who hurried him would frighten him off.',
+      ),
+      para(
+        'Lieutenant George Osborne is engaged to Amelia, and particular about',
+        'what else he may be marrying into. He is handsome, he knows his own',
+        'station, and he expects other people to know theirs.',
+      ),
+      para(
+        'Miss Amelia Sedley is kind to everybody, and likes to see her own',
+        'things worn. Nobody asks for her opinion.',
+      ),
+      para(
+        'Captain William Dobbin is George\'s friend. He does not notice',
+        'clothes. He notices Amelia.',
+      ),
+    ];
+
+    const ARRIVAL = para(
+      'Mr Sedley climbs down from the carriage, which creaks with relief, and',
+      'the crowd at the gate gives the fat gentleman a cheer. He goes in with',
+      'Miss Sharp on his arm. George takes Amelia. Captain Dobbin is asked to',
+      'see to the wraps, and pays for everybody.',
+    );
+
+    const DRESS_RULE = para(
+      'Each card says several things at once, and the four of them will not',
+      'all hear the same ones. Choose one of her two frocks, and whatever',
+      'else you like.',
+    );
+
+##Glosses
+
+Every garment in the wardrobe and every #Small Talk card has one.
+
+    type LinesById = Readonly<Record<string, string>>;
+
+    const GLOSSES: LinesById = {
+      'plain-frock': para(
+        'Clean, plain and decent. The office suit of its day: it says that she',
+        'works, and nobody will say a word about it.',
+      ),
+      'sprigged-muslin': para(
+        'Light figured cotton: modest, becoming and cheap. The neat',
+        'high-street dress that nobody could object to, or quite remember.',
+      ),
+      'india-shawl': para(
+        'A good one can cost more than a governess earns in a year. The',
+        'designer handbag of its day, and everyone will know whose it is.',
+      ),
+      'white-cornelian': para(
+        'A pretty stone, and not a dear one: costume jewellery, or near it.',
+        'It will look better by lamplight than it does by day.',
+      ),
+      'ask-about-india': 'His favourite subject. Nobody else will hear of it.',
+      'hear-it-again': 'Attention, the one luxury he cannot buy in London.',
+      'stumble': 'A lady may not walk into a gentleman\'s arms. She may fall.',
+      'hint': 'A mother could say it for her. From her own lips it is bold.',
+    };
+
+~example
+    [...STARTING_DECK, ...SMALL_TALK].every(c => c.id in GLOSSES)
+
+##Reactions
+
+What each reader makes of each card, in words. A reader who feels
+something about a card must have a line for it, so a card or a taste
+added without one fails the claim below. Most of the lines are for
+#Mr Joseph Sedley, who is the only reader to hear the small talk.
+
+    const REACTIONS: Readonly<Record<string, LinesById>> = {
+      'jos-sedley': {
+        'plain-frock': para(
+          'He looks for something to admire in the frock, and has to fall back',
+          'on his own waistcoat.',
+        ),
+        'sprigged-muslin': para(
+          'He thinks the muslin very neat, and says so, to his boots.',
+        ),
+        'india-shawl': para(
+          'He knows the shawl at once. It is from his own Bengal, and on Miss',
+          'Sharp it seems a compliment to himself.',
+        ),
+        'white-cornelian': para(
+          'The necklace catches the lamps. He likes a thing that glitters, and',
+          'has dressed on that principle for years.',
+        ),
+        'ask-about-india': para(
+          'He has waited ten years for somebody to ask. He sets out at once,',
+          'by way of Calcutta.',
+        ),
+        'hear-it-again': para(
+          'He tells it again from the beginning. She gasps in the same places,',
+          'and he thinks her the best listener in London.',
+        ),
+        'stumble': para(
+          'Down she goes, into his arms. He finds to his alarm that he does',
+          'not mind it.',
+        ),
+        'hint': para(
+          'At the word home he turns pink, is rather pleased, and looks about',
+          'him for the gate.',
+        ),
+      },
+      'george-osborne': {
+        'station-governess': para(
+          'Before he sees the gown he sees a governess. He would see one under',
+          'a coronet.',
+        ),
+        'plain-frock': para(
+          'The frock he thinks exactly right. A governess ought to look like',
+          'one.',
+        ),
+        'sprigged-muslin': para(
+          'The muslin he allows to be suitable, by which he means humble.',
+        ),
+        'india-shawl': para(
+          'The shawl he takes for Amelia\'s, which it is, and he draws the',
+          'conclusion.',
+        ),
+        'white-cornelian': para(
+          'The necklace strikes him as a good deal of show for a person with',
+          'her living to earn.',
+        ),
+      },
+      'amelia-sedley': {
+        'plain-frock': para(
+          'She calls the frock very neat, and wonders that Rebecca would not',
+          'take the muslin.',
+        ),
+        'sprigged-muslin': para(
+          'The muslin never looked so well on her, she says, and means it.',
+        ),
+        'india-shawl': para(
+          'She likes to see the shawl go out, and has quite forgotten lending',
+          'it.',
+        ),
+      },
+      'william-dobbin': {},
+    };
+
+Some readers have a line for when no card says anything to them.
+
+    const UNMOVED: LinesById = {
+      'william-dobbin': para(
+        'He carries the wraps. He could not tell you what anyone had on,',
+        'unless it was Amelia.',
+      ),
+    };
+
+    function reaction(reader: Reader, card: Card): string | undefined {
+      return REACTIONS[reader.id]?.[card.id];
+    }
+
+    function reactionMissing(reader: Reader, card: Card): boolean {
+      return readCard(reader, card, false).notice > 0
+        && reaction(reader, card) === undefined;
+    }
+
+    function unexplained(
+      readers: readonly Reader[], cards: readonly Card[],
+    ): readonly string[] {
+      return readers.flatMap(r => cards
+        .filter(c => reactionMissing(r, c))
+        .map(c => `${r.id}: ${c.id}`));
+    }
+
+~example
+    unexplained(VAUXHALL_PARTY, dressSharp(STARTING_DECK)).length === 0
+    unexplained(VAUXHALL_PHASES[1].readers, SMALL_TALK).length === 0
+    unexplained([MR_JOSEPH_SEDLEY], [UNWRITTEN]).join().endsWith('unwritten')
+
+##The Rest Of The Evening
+
+    const WALK_BEGINS = para(
+      'The party promised faithfully to keep together, and separated in ten',
+      'minutes. Amelia and George have gone one way. Captain Dobbin has the',
+      'wraps. Miss Sharp and Mr Sedley have the dark walk, along with some',
+      'hundred other couples who are also quite alone.',
+    );
+
+    const WALK_RULE = para(
+      'He has been looking at the gown all evening, and it will not strike him',
+      'a second time as it did the first. What she does must carry the rest,',
+      'and it is not long until the fireworks.',
+    );
+
+    const NEARLY_PROPOSED = para(
+      'He stops. Her hand is resting on his waistcoat, where something is',
+      'going like a drum. He puffs. He draws breath to say a very tender',
+      'thing. The bell rings for the fireworks, and the crowd comes by at a',
+      'run and carries them off with it.',
+    );
+
+    const ONLY_ELEPHANTS = para(
+      'He is comfortable, and he is talking, and he has got as far as the',
+      'elephants when the bell rings for the fireworks. Whatever he might have',
+      'said in another ten minutes, he has not said it.',
+    );
+
+    const SUPPER: readonly string[] = [
+      para(
+        'Supper is laid in the box for four, which leaves out Captain Dobbin.',
+        'Mr Sedley carves the chickens, opens the champagne, and calls for a',
+        'bowl of rack punch. The ladies will not touch it and George does not',
+        'care for it, so he drinks it himself. All of it.',
+      ),
+      para(
+        'Then he sings. A crowd collects in front of the box and calls for',
+        'more. He raises his glass to them. He takes Miss Sharp by the waist',
+        'and calls her his darling at the top of his voice. George, scarlet,',
+        'has squared up to the nearest stranger when Captain Dobbin shoulders',
+        'through, clears the crowd, and puts Mr Sedley in a coach.',
+      ),
+      para(
+        'Miss Sharp goes home content. He has as good as said it, and before',
+        'witnesses. She has not considered what the witnesses will say to him.',
+      ),
+    ];
+
+    const VISIT_BEGINS: readonly string[] = [
+      para(
+        'She is at her window in Russell Square the next day, listening for a',
+        'carriage. But it is not being decided there.',
+      ),
+      para(
+        'It is being decided at Mr Sedley\'s lodgings. He has been up once, in',
+        'his dressing-gown, as far as the chimney-piece, and has gone back to',
+        'the sofa with the worst head in London, remembering it in pieces.',
+        'Captain Dobbin is there, being kind. Lieutenant Osborne is on the',
+        'stairs, laughing already.',
+      ),
+      para(
+        'George does the song, with gestures. He does the darling. Dobbin begs',
+        'him to have mercy, and is not attended to. A man who has made a show',
+        'of himself will give up a great deal to have it stop, and George',
+        'knows exactly what he is asking for.',
+      ),
+      para(
+        'Outside he tells Dobbin why. He is to marry into this family, and he',
+        'will not have a governess for a sister-in-law. He knows his own',
+        'station. Let her know hers.',
+      ),
+    ];
+
+    const CHELTENHAM = para(
+      'The day after that there is a note, and it is for Amelia. Mr Sedley has',
+      'been unwell. He leaves today for Cheltenham. He begs that Miss Sharp',
+      'will forget every word he may have said at that fatal supper.',
+    );
+
+    const LESSON_IF_PLEASED = para(
+      'Nothing in the wardrobe would have saved it. She dressed for the man',
+      'she meant to marry, and he was pleased. The evening belonged to the',
+      'one who was not, and he had read the governess before he read the',
+      'gown.',
+    );
+
+    const LESSON_IF_NOT = para(
+      'She might have pleased the man she meant to marry, and did not. It',
+      'would not have saved her if she had. The evening belonged to another,',
+      'and he had read the governess before he read the gown.',
+    );
+
+    const QUEENS_CRAWLEY = para(
+      'Miss Sharp packs her box for Queen\'s Crawley. She will not make the',
+      'same mistake again. She will make better ones.',
+    );
+
+    const CARRIED: readonly string[] = [
+      'Mr Sedley proposes. The Manager has mislaid his script.',
+    ];
+
+~example
+    [PROLOGUE, CAST, SUPPER, VISIT_BEGINS].every(t => t.length > 1)
+    CAST.length === VAUXHALL_PARTY.length
+
+---
+
+#Appendix Fixtures
+
+A card nobody has written a line for, to show that the check above can
+fail.
+
+    const UNWRITTEN: Card = {
+      id: 'unwritten', name: 'Unwritten', signs: ['india'], flavour: '',
+    };
+
+#References
+    #Society
+    #Miss Sharp
+    #Small Talk
+    #Mr Joseph Sedley
+    #Vauxhall Gardens

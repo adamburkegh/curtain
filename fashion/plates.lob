@@ -1,0 +1,145 @@
+#Fashion Plates
+
+_Of the pictures, which are older than the novel, and were looked at by
+the sort of people it is about._
+
+The plates come from the Casey collection of the Los Angeles Public
+Library. Each record there states that the work is free of known
+restrictions under copyright and may be used by anyone for any purpose.
+The files are the library's medium size, kept in data/plates under the
+library's order numbers, and the build hook embeds them in the page.
+
+A plate records where it came from, and its size in pixels.
+
+    interface Plate {
+      readonly file: string;
+      readonly width: number;
+      readonly height: number;
+      readonly caption: string;
+      readonly work: string;
+      readonly date: string;
+      readonly record: string;
+    }
+
+    const VITTORIA_FETE: Plate = {
+      file: 'data/plates/rbc0466.jpg', width: 500, height: 693,
+      caption: 'Vauxhall Vittoria Fete dress',
+      work: 'La Belle Assemblée',
+      date: 'October 1813',
+      record: 'https://tessa2.lapl.org/digital/collection/fashion/id/433',
+    };
+
+    const GREEN_SHAWL: Plate = {
+      file: 'data/plates/rbc0450.jpg', width: 500, height: 719,
+      caption: 'White dress with a green embroidered shawl',
+      work: 'Ackermann\'s Repository',
+      date: 'June 1813',
+      record: 'https://tessa2.lapl.org/digital/collection/fashion/id/390',
+    };
+
+    const READING_LADY: Plate = {
+      file: 'data/plates/rbc0370.jpg', width: 500, height: 671,
+      caption: 'Morning dress',
+      work: 'Ackermann\'s Repository',
+      date: 'September 1811',
+      record: 'https://tessa2.lapl.org/digital/collection/fashion/id/310',
+    };
+
+    const BLUE_SPRIGS: Plate = {
+      file: 'data/plates/rbc0661.jpg', width: 500, height: 757,
+      caption: 'Evening dress',
+      work: 'Ladies\' Monthly Museum',
+      date: 'August 1819',
+      record: 'https://tessa2.lapl.org/digital/collection/fashion/id/630',
+    };
+
+    const PLATES: readonly Plate[] = [
+      VITTORIA_FETE, GREEN_SHAWL, READING_LADY, BLUE_SPRIGS,
+    ];
+
+    function credit(plate: Plate): string {
+      return `${plate.caption}, ${plate.work}, ${plate.date}.`;
+    }
+
+~example
+    new Set(PLATES.map(p => p.file)).size === PLATES.length
+    PLATES.every(p => p.file.startsWith('data/plates/'))
+    PLATES.every(p => p.record.startsWith('https://tessa2.lapl.org/'))
+    credit(GREEN_SHAWL).endsWith('Repository, June 1813.')
+
+##Crops
+
+A crop is the part of a plate that is shown, in pixels of the plate.
+
+    interface Crop {
+      readonly plate: Plate;
+      readonly left: number;
+      readonly top: number;
+      readonly width: number;
+      readonly height: number;
+    }
+
+    function fits(crop: Crop): boolean {
+      return crop.left >= 0 && crop.top >= 0
+        && crop.left + crop.width <= crop.plate.width
+        && crop.top + crop.height <= crop.plate.height;
+    }
+
+A crop is drawn as a background. Its size is a percentage of the width
+shown, and its position is measured, as CSS does, along the part of the
+plate left over.
+
+    function cropStyle(crop: Crop): Readonly<Record<string, string>> {
+      const { plate } = crop;
+      const across = 100 * crop.left / (plate.width - crop.width || 1);
+      const down = 100 * crop.top / (plate.height - crop.height || 1);
+      return {
+        backgroundImage: `url("${plate.file}")`,
+        backgroundSize: `${100 * plate.width / crop.width}%`,
+        backgroundPosition: `${across}% ${down}%`,
+        aspectRatio: `${crop.width} / ${crop.height}`,
+      };
+    }
+
+~example
+    fits(QUARTER)
+    !fits({ ...QUARTER, left: 251 })
+    cropStyle(QUARTER).backgroundSize === '200%'
+    cropStyle(QUARTER).backgroundPosition === '100% 0%'
+
+The garments of #Evening Dress each have a crop. The plain frock is a
+morning dress, worn by a lady with a book. The muslin is six years too
+late, so its crop leaves out the flounced hem, which would give it away.
+No plate shows a cornelian, so that card borrows the necklace from the
+Vauxhall plate.
+
+    const CROPS: Readonly<Record<string, Crop>> = {
+      'plain-frock': {
+        plate: READING_LADY, left: 130, top: 125, width: 230, height: 209,
+      },
+      'sprigged-muslin': {
+        plate: BLUE_SPRIGS, left: 98, top: 232, width: 165, height: 150,
+      },
+      'india-shawl': {
+        plate: GREEN_SHAWL, left: 160, top: 108, width: 250, height: 227,
+      },
+      'white-cornelian': {
+        plate: VITTORIA_FETE, left: 205, top: 140, width: 125, height: 114,
+      },
+    };
+
+~example
+    EVENING_DRESS.every(g => CROPS[g.id] !== undefined)
+    Object.keys(CROPS).length === EVENING_DRESS.length
+    Object.values(CROPS).every(fits)
+
+---
+
+#Appendix Fixtures
+
+    const QUARTER: Crop = {
+      plate: VITTORIA_FETE, left: 250, top: 0, width: 250, height: 346,
+    };
+
+#References
+    #Evening Dress

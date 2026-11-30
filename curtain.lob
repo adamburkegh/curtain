@@ -1,0 +1,174 @@
+#Curtain
+
+_In which the Manager of the Performance sets out his booths, explains
+the rules of the Fair, and confesses how little of it is yet built._
+
+This is the overview module, named for Before The Curtain, the preface
+to Vanity Fair. It holds the design argument and no code. Everything
+playable lives in the modules it cites, starting with the engine in
+#Society and the first evening in #Vauxhall Gardens.
+
+##The Argument
+
+The puzzle is the semiotics of dress. A player wins an evening by
+reading a room correctly and dressing to say the right thing to the
+right people, which makes the game part crossword, part detective
+novel, with the social stakes of a comedy of manners. The Nikki games
+gesture at this but reduce it to a handful of stat sliders summed
+against a brief; here the meaning of a garment depends on who is
+looking, what they have already seen, and what they know of the
+wearer.
+
+Regency society suits the idea because its codes were partly written
+down and partly enforced by small, legible gatekeeping circles. The
+rules are learnable, which keeps puzzles fair, and the interesting
+play is in bending them.
+
+##Readers Not Enemies
+
+The structure borrows from Slay the Spire and its descendants, but the
+conflict runs along different axes. There is no combat. The other
+party at an evening are readers, each with tastes, grudges and
+prejudices, and an outfit is played to them rather than against them.
+Spire shows enemy intents; this game shows clues, and finding and
+interpreting them before dressing is the detective layer.
+
+A reading has two parts, approval and notice, defined in #Society.
+Approval can be negative, and notice cuts both ways: being seen is
+the point, until it is the problem. Later sets will score standing
+separately with each circle, so that one outfit can raise a player
+with the military crowd and sink her with the old ton. Griftlands and
+Signs of the Sojourner are the nearest precedents for social
+encounters as card play.
+
+##The Wardrobe As A Deck
+
+A wardrobe already behaves like a deck. It is finite, only part of it
+can be worn at once, and what is available on a given night depends
+on what is clean, mended and paid for. Cards lose force by being seen,
+and later by going out of fashion as the Season advances, so the deck
+must keep being refreshed. That refreshment is bought on credit, and
+the tradesmen eventually come for their cards. Thackeray supplies the
+whole economy in the chapter How to Live Well on Nothing a Year. The
+first set, #Evening Dress, comes before any of that: it is a frock of
+her own with gifts and loans, and nobody is owed for it.
+
+The station of the wearer is a card that cannot be discarded. Our
+heroine, #Miss Sharp, starts every evening holding it, and it is the
+one card readers never tire of: novelty wears off, prejudice does not.
+
+##The Season As A Map
+
+The Season is the map: dinners, balls, the Park, church, Brighton,
+then Brussels and the night before Waterloo as an act break. Each
+venue is a module named for its London address where it has one,
+because the social geography of Mayfair against Bloomsbury is itself
+a code. The first venue, #Vauxhall Gardens, is a tutorial that cannot
+be won.
+
+##The Manager Of The Performance
+
+Thackeray's narrator calls himself the Manager of the Performance and
+treats the cast as puppets. Kubrick's Barry Lyndon goes further, with
+a narrator who announces misfortunes before they happen. The game
+takes both: a sardonic commentator who judges the player's choices
+and foreshadows her fall while she is still enjoying the rise, so that
+play runs against dramatic irony.
+
+##The Thackerayverse
+
+Vanity Fair is the base game. Thackeray's other books share a cast and
+span roughly a century and a half of dress, which gives a Total War
+structure of one engine and many eras. Henry Esmond and The Virginians
+cover Queen Anne and Georgian London, Barry Lyndon the Seven Years' War
+and its aftermath, and Pendennis and The Newcomes the early Victorian
+drawing room, with Lord Steyne, Major Pendennis and others crossing
+between books. Barry and Becky between them state the thesis: Barry
+buys every card and never learns the code, while Becky owns nothing
+and reads everything.
+
+##Naming And Namespaces
+
+Notlob makes every word of a module title a directory, which would
+turn an item catalogue into clumsy paths. The project leans on English
+instead. Titles start with the word that period usage already puts
+first, so the namespaces fall out of the phrases.
+
+People take their honorific: miss/sharp, mr/joseph/sedley,
+lieutenant/osborne. The tree under the root is an order of precedence,
+and listing lady/ lists the ladies.
+
+Garments are grouped by the occasions Ackermann's Repository used to
+caption its fashion plates, so #Evening Dress sits at evening/dress,
+with morning, walking, ball and court dress to follow.
+
+Venues take their address where they have one: vauxhall/gardens now,
+curzon/street and russell/square later.
+
+A hyphen joins words that must share a directory, as the notlob
+examples do with Media-Attributes. A side effect worth keeping is that
+Becky's marriage is a file move, from miss/sharp to mrs/rawdon/crawley.
+
+Wordy nineteenth-century chapter titles do not fit in names, because a
+cross-reference stops at its first lowercase word or punctuation mark.
+They go instead in an italic headnote, the argument printed under each
+heading in the manner of Fielding and Thackeray, while the heading
+stays short enough to cite.
+
+##Content And Commentary
+
+There is no content sigil yet, so the seed uses a convention. Paragraph
+prose is designer commentary, addressed to whoever is building the
+game. Anything a player will read is a string inside code, usually a
+flavour field on a card or a line for the narrator, which means it is
+type-checked, ships with the build, and can be asserted on. A stronger
+typed mechanism can replace the convention later without moving any
+content.
+
+Content modules carry their own claims. Agents tend to neglect
+declarative files unless something depends on them, so each card list
+and reader has a ~example or ~property that would break if its data
+drifted from the design prose around it.
+
+##Glosses For Moderns
+
+Players cannot feel why a Kashmir shawl mattered in 1814. Early levels
+will gloss each code with a modern equivalent, a shawl being the
+Birkin of its day, and then withdraw the glosses as the Season goes
+on, until the player reads Regency without subtitles. This is the
+same move Baz Luhrmann makes when he swaps the sound of period music
+to keep its meaning.
+
+##Open Questions
+
+An evening is several phases, and #Vauxhall Gardens has the first
+three. Memory updates between phases, one reader's opinion can move
+another's, and conduct cards carry signs, as garments do. An outfit has
+exactly one frock. The next question is whether wraps and ornaments are
+limited too, as conduct is.
+
+Older questions remain: how ensembles combine signs, beyond the plain
+sum that #Society uses now; whether readers learn about the player
+across evenings or only remember garments; how credit and repossession
+are paced; and what the view layer is, given that cards are just HTML
+and CSS and should look like hand-coloured fashion plates on a phone
+held upright.
+
+---
+
+#Appendix Sources
+
+Primary sources are all out of copyright. Georgette Heyer and the
+screen adaptations are not, so period sources come first and
+Regency-romance habits are checked against them.
+
+* Thackeray, Vanity Fair (1847–48), with his own illustrations; Project Gutenberg has the text, and a data file of it would let tests check names and chapter details against the novel.
+* Thackeray, The Book of Snobs, Pendennis, The Newcomes, Henry Esmond, The Virginians, Barry Lyndon.
+* Ackermann's Repository of Arts and La Belle Assemblée, for fashion plates captioned by occasion.
+* Games: the Nikki series, Slay the Spire, Griftlands, Signs of the Sojourner, Balatro, The Case of the Golden Idol, Chants of Sennaar, Strange Horticulture, Return of the Obra Dinn, Pentiment.
+
+#References
+    #Society
+    #Miss Sharp
+    #Evening Dress
+    #Vauxhall Gardens

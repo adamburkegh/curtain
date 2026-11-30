@@ -1,0 +1,60 @@
+#Pencil Sketches
+
+_In which the author is found to have drawn it all himself._
+
+Thackeray illustrated the novel. These are from the Vauxhall chapter in
+the second monthly number, published in 1847, as scanned by the Ohio
+State University for the Internet Archive. The files are page images
+800 pixels wide, kept in data/plates under the Archive's leaf numbers,
+and the drawings are cropped from them as #Fashion Plates does.
+
+    const SKETCH_RECORD = 'https://archive.org/details/vanityfairpenpen02thac';
+
+    const ON_THE_WALK: Plate = {
+      file: 'data/plates/vanityfair02_n25.jpg', width: 802, height: 1277,
+      caption: 'Miss Sharp and Mr Sedley on the walk',
+      work: 'Vanity Fair, number 2, page 48',
+      date: '1847',
+      record: SKETCH_RECORD,
+    };
+
+    const STATE_OF_EXCITEMENT: Plate = {
+      file: 'data/plates/vanityfair02_n7.jpg', width: 802, height: 1275,
+      caption: 'Mr. Joseph in a state of excitement',
+      work: 'Vanity Fair, number 2',
+      date: '1847',
+      record: SKETCH_RECORD,
+    };
+
+    const NEXT_MORNING: Plate = {
+      file: 'data/plates/vanityfair02_n28.jpg', width: 804, height: 1277,
+      caption: 'Mr Sedley the next morning',
+      work: 'Vanity Fair, number 2, page 51',
+      date: '1847',
+      record: SKETCH_RECORD,
+    };
+
+    const SKETCHES: readonly Plate[] = [
+      ON_THE_WALK, STATE_OF_EXCITEMENT, NEXT_MORNING,
+    ];
+
+    const WALK_SKETCH: Crop = {
+      plate: ON_THE_WALK, left: 205, top: 450, width: 460, height: 510,
+    };
+
+    const BOX_SKETCH: Crop = {
+      plate: STATE_OF_EXCITEMENT, left: 92, top: 186, width: 604, height: 770,
+    };
+
+    const MORNING_SKETCH: Crop = {
+      plate: NEXT_MORNING, left: 285, top: 432, width: 240, height: 292,
+    };
+
+~example
+    new Set(SKETCHES.map(s => s.file)).size === SKETCHES.length
+    [WALK_SKETCH, BOX_SKETCH, MORNING_SKETCH].every(fits)
+
+---
+
+#References
+    #Fashion Plates

@@ -1,0 +1,39 @@
+#Captain Dobbin
+
+_Of William Dobbin, who is awkward, honest, and looking at somebody
+else entirely._
+
+Dobbin is a #Society reader who notices people rather than clothes.
+Nothing in #Evening Dress means anything to him, so he is in the first
+level as a reader who cannot be dressed for.
+
+Conduct he reads well. He likes to see attention paid, and dislikes
+pretence, which nobody else at Vauxhall can see. In the novel he needs
+only one evening of Becky at Brussels to call her a humbug. He is not
+on the walk to judge her #Small Talk, so at Vauxhall this changes
+nothing; it becomes the most important fact in the novel much later.
+
+    const CAPTAIN_DOBBIN: Reader = {
+      id: 'william-dobbin',
+      name: 'Captain Dobbin',
+      tastes: { attentive: 1, feigned: -3 },
+    };
+
+~example
+    EVENING_DRESS.every(g => readCard(CAPTAIN_DOBBIN, g, false).notice === 0)
+    readCard(CAPTAIN_DOBBIN, STUMBLE, false).approval === -3
+    readCard(CAPTAIN_DOBBIN, HEAR_IT_AGAIN, false).approval === -2
+
+The one card he has no quarrel with is the hint, which frightens Jos
+and is the only thing Becky says on the walk that she means.
+
+~example
+    readCard(CAPTAIN_DOBBIN, HINT, false).approval === 0
+    SMALL_TALK.filter(c => !c.signs.includes('feigned')).length === 1
+
+---
+
+#References
+    #Society
+    #Evening Dress
+    #Small Talk

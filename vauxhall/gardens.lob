@@ -1,0 +1,265 @@
+#Vauxhall Gardens
+
+_In which Miss Sharp lays siege to a Collector, the lamps are lit, and
+the rack punch intervenes._
+
+The first evening, after the Vauxhall chapter of the novel. Becky,
+staying with the Sedleys, means to bring Jos to a proposal. The party
+is #Mr Joseph Sedley, #Lieutenant Osborne, #Miss Sedley and
+#Captain Dobbin, and the player dresses #Miss Sharp from her
+#Evening Dress to suit them.
+
+This is the unwinnable tutorial promised in the overview, and it
+is meant to teach exactly that. The player can delight Jos, and the
+India shawl does it handsomely, but Jos makes up his mind the morning
+after, in George's company, and George reads the station before he
+reads the gown. In the novel Jos drinks too much rack punch, disgraces
+himself, and is mocked out of the match by George; here the punch is
+the curtain, and the real lesson is that the reader who matters may not
+be the one you are dressing for.
+
+    const VAUXHALL_PARTY: readonly Reader[] = [
+      MR_JOSEPH_SEDLEY, LIEUTENANT_OSBORNE, MISS_SEDLEY, CAPTAIN_DOBBIN,
+    ];
+
+    function readTheParty(choice: readonly Garment[]): Reading[] {
+      const outfit = dressSharp(choice);
+      return VAUXHALL_PARTY.map(r => readHand(r, outfit, NO_MEMORY));
+    }
+
+~example
+    readTheParty([INDIA_SHAWL])[0].approval === 6
+    readTheParty([SPRIGGED_MUSLIN])[0].approval === 1
+    readTheParty([SPRIGGED_MUSLIN])[1].approval === -4
+    readTheParty([PLAIN_FROCK])[0].approval === -1
+    readTheParty([PLAIN_FROCK])[1].approval === -3
+    readTheParty([INDIA_SHAWL])[2].approval === 2
+    readTheParty(STARTING_DECK)[3].notice === 0
+
+##The Evening In Phases
+
+The evening runs in three phases, in the novel's order. In the gardens
+the whole party is present, the outfit is committed and the readers'
+tastes begin to show. On the walk Becky is alone with Jos, conduct
+counts for more than dress, and the fireworks bell cuts short the
+near-win. On the morning after Becky is absent, and the gentlemen
+settle the matter without her.
+
+Between the last two comes supper in the box. The rack punch is an
+event the player cannot control, and the notice Jos draws there is what
+arms George, whose motive is Becky's station.
+
+Conduct is played on the walk alone, from #Small Talk, two cards before
+the bell.
+
+    const VAUXHALL_PHASES: readonly Phase[] = [
+      {
+        id: 'gardens', name: 'The Gardens',
+        readers: VAUXHALL_PARTY, wearerPresent: true, conductLimit: 0,
+      },
+      {
+        id: 'walk', name: 'The Walk',
+        readers: [MR_JOSEPH_SEDLEY], wearerPresent: true, conductLimit: 2,
+      },
+      {
+        id: 'morning-after', name: 'The Morning After',
+        readers: [MR_JOSEPH_SEDLEY, LIEUTENANT_OSBORNE, CAPTAIN_DOBBIN],
+        wearerPresent: false, conductLimit: 0,
+      },
+    ];
+
+    function sharpPlays(
+      choice: readonly Garment[], conduct: readonly Card[],
+    ): Play {
+      return { outfit: dressSharp(choice), conduct: { walk: conduct } };
+    }
+
+~example
+    VAUXHALL_PHASES.map(p => p.id).join(' ') === 'gardens walk morning-after'
+    VAUXHALL_PHASES[0].readers.length === VAUXHALL_PARTY.length
+    VAUXHALL_PHASES[1].readers.length === 1
+    VAUXHALL_PHASES[1].readers[0] === MR_JOSEPH_SEDLEY
+    !VAUXHALL_PHASES[2].readers.includes(MISS_SEDLEY)
+    VAUXHALL_PHASES.map(p => p.wearerPresent).join(' ') === 'true true false'
+
+By the walk Jos has seen the gown. The muslin and India shawl that won
+him in the gardens read at half strength, and draw no notice, which
+leaves room for conduct.
+
+~example
+    readEvening(VAUXHALL_PHASES, IN_SHAWL)[0][0].approval === 7
+    readEvening(VAUXHALL_PHASES, IN_SHAWL)[1][0].approval === 3.5
+    readEvening(VAUXHALL_PHASES, IN_SHAWL)[1][0].notice === 0
+    readEvening(VAUXHALL_PHASES, IN_SHAWL)[2].length === 0
+
+The player's choices are few enough to try them all: an outfit from the
+starting deck with one frock in it, and conduct the walk allows.
+
+    function vauxhallPlays(): readonly Play[] {
+      return subsets(STARTING_DECK)
+        .flatMap(choice => subsets(SMALL_TALK)
+          .map(conduct => sharpPlays(choice, conduct)))
+        .filter(play => allowed(VAUXHALL_PHASES, play));
+    }
+
+~example
+    vauxhallPlays().length === 88
+    vauxhallPlays().every(play => dressed(play.outfit))
+    !allowed(VAUXHALL_PHASES, sharpPlays([SPRIGGED_MUSLIN], THREE_CARDS))
+    !allowed(VAUXHALL_PHASES, sharpPlays([INDIA_SHAWL], []))
+    !allowed(VAUXHALL_PHASES, sharpPlays(STARTING_DECK, []))
+
+##The Walk
+
+Jos is ready to propose when his opinion reaches a set mark before the
+bell. It is a tuning number, set above what dress alone can do, so that
+the near-win has to be talked into being.
+
+    const READY_TO_PROPOSE = 18;
+
+    function readyToPropose(play: Play): boolean {
+      return opinion(MR_JOSEPH_SEDLEY, VAUXHALL_PHASES, play)
+        >= READY_TO_PROPOSE;
+    }
+
+~example
+    readyToPropose(NEAR_WIN)
+    !readyToPropose(sharpPlays(MUSLIN_AND_SHAWL, [STUMBLE, HINT]))
+    vauxhallPlays().filter(saysNothing).length === 8
+    !vauxhallPlays().filter(saysNothing).some(readyToPropose)
+
+The plain frock makes the mark harder to reach, and leaves Jos just short
+of it with the very play that wins him in the muslin.
+
+~example
+    !readyToPropose(sharpPlays([PLAIN_FROCK, INDIA_SHAWL], GOOD_LISTENING))
+    readyToPropose(sharpPlays(PLAIN_WITH_EVERYTHING, GOOD_LISTENING))
+
+##The Morning After
+
+The notice Jos draws at supper is fixed, since no card the player holds
+can keep him from the punch. It is a tuning number: the larger it is,
+the more conduct can add to Jos's opinion before Vauxhall becomes
+winnable.
+
+    const SUPPER_NOTICE = 3;
+
+    function josDecides(play: Play, notice: number): number {
+      return influenced(
+        opinion(MR_JOSEPH_SEDLEY, VAUXHALL_PHASES, play),
+        opinion(LIEUTENANT_OSBORNE, VAUXHALL_PHASES, play),
+        notice,
+      );
+    }
+
+The evening is carried when Jos still favours the match after George
+has finished with him.
+
+    function margin(play: Play): number {
+      return josDecides(play, SUPPER_NOTICE);
+    }
+
+    function carried(play: Play): boolean {
+      return margin(play) > 0;
+    }
+
+~example
+    josDecides(IN_SHAWL, SUPPER_NOTICE) === -16.5
+    josDecides(NEAR_WIN, SUPPER_NOTICE) === -6.5
+
+It is the supper that loses it. Had Jos drawn no notice, the muslin and
+shawl would have won him without a word.
+
+~example
+    josDecides(IN_SHAWL, 0) === 10.5
+
+That no play carries the evening is a property of the data, not an
+accident of the examples, so it is checked by trying every play rather
+than a sample. If a later edit to George's tastes, the cards or the
+supper makes Vauxhall winnable, this is the claim that should fail. Its
+partner is that some play leaves Jos ready to propose, without which
+the evening would be hopeless rather than lost.
+
+~example
+    vauxhallPlays().every(play => !carried(play))
+    vauxhallPlays().some(readyToPropose)
+
+Two plays lose by least: either frock, worn with nothing else, and good
+listening. The muslin pleases Jos and the plain frock placates George,
+and it comes to the same. Neither brings Jos to the point of proposing,
+so the player who comes nearest on the Morning After is not the one who
+came nearest on the walk.
+
+~example
+    Math.max(...vauxhallPlays().map(margin)) === -0.5
+    vauxhallPlays().filter(play => margin(play) === -0.5).length === 2
+    margin(CLOSEST) === -0.5
+    margin(CLOSEST_PLAIN) === -0.5
+    ![CLOSEST, CLOSEST_PLAIN].some(readyToPropose)
+
+##The Manager Remarks
+
+The narrator's lines for the evening, in his own voice. They are
+player-facing text, so they live in code. The first is played on
+arrival and foreshadows the end; the last is played at the curtain
+whatever the player did.
+
+    const VAUXHALL_REMARKS: readonly string[] = [
+      'The lamps were lit, the band was playing, and Miss Sharp had dressed with great care for the wrong gentleman.',
+      'Mr Sedley was admired, and found it agreed with him wonderfully.',
+      'Lieutenant Osborne looked at the lady, and then, which was worse, at her situation.',
+      'And then there was the rack punch, of which the less said the better, and the Manager will say a great deal.',
+    ];
+
+~example
+    VAUXHALL_REMARKS.length === 4
+    VAUXHALL_REMARKS[VAUXHALL_REMARKS.length - 1].includes('rack punch')
+
+---
+
+#Appendix Fixtures
+
+Named plays for the claims above.
+
+    const MUSLIN_AND_SHAWL: readonly Garment[] = [SPRIGGED_MUSLIN, INDIA_SHAWL];
+
+    const GOOD_LISTENING: readonly Card[] = [ASK_ABOUT_INDIA, HEAR_IT_AGAIN];
+
+    const THREE_CARDS: readonly Card[] = [ASK_ABOUT_INDIA, STUMBLE, HINT];
+
+    const PLAIN_WITH_EVERYTHING: readonly Garment[] = [
+      PLAIN_FROCK, INDIA_SHAWL, WHITE_CORNELIAN,
+    ];
+
+    const IN_SHAWL: Play = sharpPlays(MUSLIN_AND_SHAWL, []);
+
+    const NEAR_WIN: Play = sharpPlays(MUSLIN_AND_SHAWL, GOOD_LISTENING);
+
+    const CLOSEST: Play = sharpPlays([SPRIGGED_MUSLIN], GOOD_LISTENING);
+
+    const CLOSEST_PLAIN: Play = sharpPlays([PLAIN_FROCK], GOOD_LISTENING);
+
+    function saysNothing(play: Play): boolean {
+      return play.conduct.walk.length === 0;
+    }
+
+#Tests
+
+##each reader is read
+    readTheParty([]).length === VAUXHALL_PARTY.length
+    readTheParty([SPRIGGED_MUSLIN]).every(r => r.notice >= 0)
+
+##dressing up does not help
+    !carried(sharpPlays([PLAIN_FROCK], []))
+    !carried(sharpPlays([SPRIGGED_MUSLIN], []))
+    !carried(sharpPlays(PLAIN_WITH_EVERYTHING, []))
+
+#References
+    #Society
+    #Miss Sharp
+    #Evening Dress
+    #Small Talk
+    #Mr Joseph Sedley
+    #Lieutenant Osborne
+    #Miss Sedley
+    #Captain Dobbin

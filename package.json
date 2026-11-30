@@ -1,0 +1,9 @@
+{
+  "name": "curtain",
+  "private": true,
+  "devDependencies": {
+    "fast-check": "^3.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.4.0"
+  }
+}

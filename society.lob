@@ -1,0 +1,368 @@
+#Society
+
+_Containing the whole machinery by which a gown is turned into an
+opinion, set down as plainly as the Manager can contrive._
+
+The engine is headless: pure functions over plain data, with no
+browser in sight, so every rule can be tested and replayed. A view
+layer will sit on top of it later.
+
+A sign is a short word naming something a card says, such as muslin,
+india or borrowed. Signs are plain strings for now; a closed
+vocabulary can come once the first few sets have shown what is
+needed.
+
+A card is a garment or a piece of conduct. Both carry signs and both
+are read the same way; a garment also has a cost.
+
+    type Sign = string;
+
+    interface Card {
+      readonly id: string;
+      readonly name: string;
+      readonly signs: readonly Sign[];
+      readonly flavour: string;
+      readonly permanent?: boolean;
+    }
+
+    type GarmentKind = 'frock' | 'wrap' | 'ornament' | 'station';
+
+    interface Garment extends Card {
+      readonly kind: GarmentKind;
+      readonly cost: number;
+    }
+
+    interface Reader {
+      readonly id: string;
+      readonly name: string;
+      readonly tastes: Readonly<Record<Sign, number>>;
+    }
+
+    interface Reading {
+      readonly approval: number;
+      readonly notice: number;
+    }
+
+The cost of a garment is in guineas, owed to a tradesman unless the
+card was a gift. The flavour is the text a player sees on the card.
+
+##Reading A Card
+
+A reader's taste for a sign is a signed number: positive when the sign
+pleases them, negative when it offends. A card's approval is the sum
+of the reader's tastes for its signs, and its notice is the sum of
+their magnitudes, since a card that strongly offends is as much
+remarked upon as one that delights.
+
+A card the reader has seen before reads at half strength and draws no
+notice at all.
+
+    function readCard(reader: Reader, card: Card, seen: boolean): Reading {
+      const felt = card.signs.map(s => reader.tastes[s] ?? 0);
+      const total = felt.reduce((sum, t) => sum + t, 0);
+      const loudness = felt.reduce((sum, t) => sum + Math.abs(t), 0);
+      return seen
+        ? { approval: total / 2, notice: 0 }
+        : { approval: total, notice: loudness };
+    }
+
+~example
+    readCard(PRUDE, MODEST_FROCK, false).approval === 3
+    readCard(PRUDE, MODEST_FROCK, true).approval === 1.5
+    readCard(PRUDE, MODEST_FROCK, true).notice === 0
+    readCard(PRUDE, LOUD_SASH, false).approval === -4
+    readCard(PRUDE, PLEASANTRY, false).approval === 3
+
+Repetition never makes a card read louder, whatever the reader's
+tastes.
+
+~property repeats read quieter
+    fc.assert(fc.property(
+      fc.dictionary(fc.constantFrom('modest', 'showy', 'india', 'borrowed'),
+                    fc.integer({ min: -6, max: 6 })),
+      fc.subarray(['modest', 'showy', 'india', 'borrowed']),
+      (tastes, signs) => {
+        const reader = { id: 'r', name: 'R', tastes };
+        const card = { id: 'c', name: 'C', signs, flavour: '' };
+        const fresh = readCard(reader, card, false);
+        const repeat = readCard(reader, card, true);
+        return Math.abs(repeat.approval) <= Math.abs(fresh.approval)
+          && repeat.notice === 0;
+      }
+    ))
+
+##Society Remembers
+
+Society remembers what it has seen. The memory maps each reader to the
+cards they have seen the player wear or play. A permanent card, such
+as the wearer's station, is never remembered, so it reads at full
+strength every time.
+
+    type Memory = ReadonlyMap<string, ReadonlySet<string>>;
+
+    const NO_MEMORY: Memory = new Map();
+
+    function hasSeen(memory: Memory, reader: Reader, card: Card): boolean {
+      if (card.permanent) return false;
+      return memory.get(reader.id)?.has(card.id) ?? false;
+    }
+
+    function remember(
+      memory: Memory, reader: Reader, hand: readonly Card[],
+    ): Memory {
+      const after = new Set(memory.get(reader.id) ?? []);
+      for (const card of hand) {
+        if (!card.permanent) after.add(card.id);
+      }
+      return new Map([...memory, [reader.id, after]]);
+    }
+
+~example
+    hasSeen(remember(NO_MEMORY, PRUDE, [MODEST_FROCK]), PRUDE, MODEST_FROCK)
+    !hasSeen(remember(NO_MEMORY, PRUDE, [STATION]), PRUDE, STATION)
+    !hasSeen(remember(NO_MEMORY, PRUDE, [MODEST_FROCK]), PRUDE, LOUD_SASH)
+
+##Reading A Hand
+
+A hand is the outfit, with any conduct played alongside it. It is read
+card by card and the readings are summed. Ensembles, where signs
+combine into a statement worth more than its parts, are an open
+question in the overview; the plain sum is the baseline they will have
+to beat.
+
+    function readHand(
+      reader: Reader, hand: readonly Card[], memory: Memory,
+    ): Reading {
+      return hand.reduce(
+        (acc, card) => {
+          const r = readCard(reader, card, hasSeen(memory, reader, card));
+          return {
+            approval: acc.approval + r.approval,
+            notice: acc.notice + r.notice,
+          };
+        },
+        { approval: 0, notice: 0 },
+      );
+    }
+
+~example
+    readHand(PRUDE, [MODEST_FROCK, LOUD_SASH], NO_MEMORY).approval === -1
+    readHand(PRUDE, [MODEST_FROCK, PLEASANTRY], NO_MEMORY).approval === 6
+    readHand(PRUDE, [PLEASANTRY], PRUDE_HEARD_IT).notice === 0
+
+##Phases
+
+An evening is played in phases. A phase names the readers who are
+present, says whether the wearer is, and limits the conduct she may
+play. Where she is absent, the readers have only what they remember
+and one another.
+
+    interface Phase {
+      readonly id: string;
+      readonly name: string;
+      readonly readers: readonly Reader[];
+      readonly wearerPresent: boolean;
+      readonly conductLimit: number;
+    }
+
+A play is the outfit, fixed for the evening, and the conduct chosen
+for a phase, keyed by the phase's id.
+
+    interface Play {
+      readonly outfit: readonly Garment[];
+      readonly conduct: Readonly<Record<string, readonly Card[]>>;
+    }
+
+    function conductIn(phase: Phase, play: Play): readonly Card[] {
+      return play.conduct[phase.id] ?? [];
+    }
+
+An outfit has exactly one frock. A play is allowed when the wearer is
+dressed and no phase has more conduct than its limit.
+
+    function dressed(outfit: readonly Garment[]): boolean {
+      return outfit.filter(g => g.kind === 'frock').length === 1;
+    }
+
+    function allowed(phases: readonly Phase[], play: Play): boolean {
+      return dressed(play.outfit)
+        && phases.every(p => conductIn(p, play).length <= p.conductLimit);
+    }
+
+~example
+    dressed([MODEST_FROCK])
+    dressed([MODEST_FROCK, LOUD_SASH, STATION])
+    !dressed([LOUD_SASH, STATION])
+    !dressed([MODEST_FROCK, MODEST_FROCK])
+    allowed([PARLOUR], { ...CHATTING, outfit: [MODEST_FROCK] })
+    !allowed([PARLOUR], CHATTING)
+    !allowed([OFFSTAGE], { ...IN_FROCK, conduct: { offstage: [PLEASANTRY] } })
+    allowed([PARLOUR, OFFSTAGE], IN_FROCK)
+
+Society remembers phase by phase, so a reader met again has already
+seen the gown. A phase is read with the memory from before it. One the
+wearer misses has no readings and leaves no memory.
+
+    function handIn(phase: Phase, play: Play): readonly Card[] {
+      return [...play.outfit, ...conductIn(phase, play)];
+    }
+
+    function readPhase(
+      phase: Phase, play: Play, memory: Memory,
+    ): readonly Reading[] {
+      if (!phase.wearerPresent) return [];
+      return phase.readers.map(r => readHand(r, handIn(phase, play), memory));
+    }
+
+    function rememberPhase(phase: Phase, play: Play, memory: Memory): Memory {
+      if (!phase.wearerPresent) return memory;
+      const hand = handIn(phase, play);
+      return phase.readers.reduce((m, r) => remember(m, r, hand), memory);
+    }
+
+    function readEvening(
+      phases: readonly Phase[], play: Play,
+    ): readonly (readonly Reading[])[] {
+      let memory = NO_MEMORY;
+      return phases.map(phase => {
+        const readings = readPhase(phase, play, memory);
+        memory = rememberPhase(phase, play, memory);
+        return readings;
+      });
+    }
+
+~example
+    readEvening([PARLOUR, PARLOUR], IN_FROCK)[0][0].approval === 3
+    readEvening([PARLOUR, PARLOUR], IN_FROCK)[1][0].approval === 1.5
+    readEvening([PARLOUR, PARLOUR], IN_FROCK)[1][0].notice === 0
+    readEvening([OFFSTAGE, PARLOUR], IN_FROCK)[0].length === 0
+    readEvening([OFFSTAGE, PARLOUR], IN_FROCK)[1][0].approval === 3
+
+Conduct is heard in its own phase, and grows stale like a gown.
+
+~example
+    readEvening([PARLOUR, PARLOUR], CHATTING)[0][0].approval === 3
+    readEvening([PARLOUR, PARLOUR], CHATTING)[1][0].approval === 1.5
+    readEvening([OFFSTAGE, PARLOUR], CHATTING)[1][0].approval === 3
+
+##Opinion And Influence
+
+A reader's opinion is their approval totalled over the phases they
+share with the wearer. The memory is kept apart from it: memory weakens
+the next reading, and opinion adds up the readings there were.
+
+    function opinion(
+      reader: Reader, phases: readonly Phase[], play: Play,
+    ): number {
+      const evening = readEvening(phases, play);
+      return phases.reduce((sum, phase, i) => {
+        const seat = phase.readers.findIndex(r => r.id === reader.id);
+        return sum + (evening[i][seat]?.approval ?? 0);
+      }, 0);
+    }
+
+One reader's opinion can move another's. The speaker's opinion is
+multiplied by the notice the listener has drawn, since a listener who
+has made a show of himself is easily talked round, and the product is
+added to the listener's own. A listener nobody noticed is not moved.
+
+    function influenced(
+      listener: number, speaker: number, notice: number,
+    ): number {
+      return listener + speaker * notice;
+    }
+
+~example
+    opinion(PRUDE, [PARLOUR, PARLOUR], IN_FROCK) === 4.5
+    opinion(PRUDE, [OFFSTAGE], IN_FROCK) === 0
+    influenced(4, -2, 0) === 4
+    influenced(4, -2, 3) === -2
+
+##Choices
+
+Decks are small, so a claim about what no player can do is checked by
+trying every choice.
+
+    function subsets<T>(items: readonly T[]): readonly (readonly T[])[] {
+      return items.reduce<readonly (readonly T[])[]>(
+        (sets, item) => [...sets, ...sets.map(s => [...s, item])],
+        [[]],
+      );
+    }
+
+~example
+    subsets([]).length === 1
+    subsets(['a', 'b', 'c']).length === 8
+    subsets(['a', 'b']).map(s => s.join('')).join(',') === ',a,b,ab'
+
+##Debts
+
+What an outfit owes is the sum of its garments' costs. Gifts and
+permanent cards cost nothing.
+
+    function owed(outfit: readonly Garment[]): number {
+      return outfit.reduce((sum, g) => sum + g.cost, 0);
+    }
+
+~example
+    owed([MODEST_FROCK, LOUD_SASH]) === 3
+    owed([]) === 0
+
+---
+
+#Appendix Fixtures
+
+Abstract fixtures for the claims above, kept apart from any real
+content so that the engine's tests do not change when the novel's cast
+does.
+
+    const PRUDE: Reader = {
+      id: 'prude', name: 'A Prude', tastes: { modest: 3, showy: -4 },
+    };
+
+    const MODEST_FROCK: Garment = {
+      id: 'modest-frock', name: 'Modest frock', signs: ['modest'],
+      kind: 'frock', cost: 0, flavour: '',
+    };
+
+    const LOUD_SASH: Garment = {
+      id: 'loud-sash', name: 'Loud sash', signs: ['showy'],
+      kind: 'ornament', cost: 3, flavour: '',
+    };
+
+    const STATION: Garment = {
+      id: 'station', name: 'Station', signs: ['governess'],
+      kind: 'station', cost: 0, flavour: '', permanent: true,
+    };
+
+    const PLEASANTRY: Card = {
+      id: 'pleasantry', name: 'Pleasantry', signs: ['modest'], flavour: '',
+    };
+
+    const PARLOUR: Phase = {
+      id: 'parlour', name: 'Parlour', readers: [PRUDE],
+      wearerPresent: true, conductLimit: 1,
+    };
+
+    const OFFSTAGE: Phase = {
+      id: 'offstage', name: 'Offstage', readers: [PRUDE],
+      wearerPresent: false, conductLimit: 0,
+    };
+
+    const IN_FROCK: Play = { outfit: [MODEST_FROCK], conduct: {} };
+
+    const CHATTING: Play = { outfit: [], conduct: { parlour: [PLEASANTRY] } };
+
+    const PRUDE_HEARD_IT = remember(NO_MEMORY, PRUDE, [PLEASANTRY]);
+
+#Tests
+
+##empty hands
+    readHand(PRUDE, [], NO_MEMORY).approval === 0
+    readHand(PRUDE, [], NO_MEMORY).notice === 0
+
+##unknown signs
+A sign the reader has no opinion of reads as nothing.
+
+    readCard(PRUDE, STATION, false).approval === 0
+    readCard(PRUDE, STATION, false).notice === 0

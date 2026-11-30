@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vauxhall Gardens</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto; max-width: 40rem; padding: 1.5rem 1rem 3rem;
+      background: #f6f0e2; color: #2b2620;
+      font: 1.05rem/1.5 Georgia, 'Times New Roman', serif;
+    }
+    h1, h2 { font-weight: normal; text-align: center; margin: 0 0 1rem; }
+    h1 { letter-spacing: 0.08em; }
+    .scene { border-top: 1px solid #b9a98a; padding: 1.25rem 0 0.75rem; }
+    .line, .ask { margin: 0 0 0.6rem; }
+    .ask { font-style: italic; }
+    .hand {
+      display: grid; gap: 0.75rem; margin: 0 0 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    .card {
+      display: flex; flex-direction: column; gap: 0.5rem;
+      min-height: 9rem; padding: 0.9rem; text-align: left;
+      background: #fffdf6; border: 1px solid #b9a98a; border-radius: 4px;
+    }
+    .card[aria-pressed='true'] {
+      border-color: #7a2230; box-shadow: inset 0 0 0 2px #7a2230;
+    }
+    .picture {
+      margin: -0.9rem -0.9rem 0.2rem;
+      border-radius: 3px 3px 0 0; border-bottom: 1px solid #b9a98a;
+      background-color: #efe4cb; background-repeat: no-repeat;
+    }
+    .plate { margin: 1rem auto; text-align: center; }
+    .plate img {
+      max-width: 100%; max-height: 28rem; border: 1px solid #b9a98a;
+    }
+    .sketch { margin: 0 auto 1rem; max-width: 22rem; }
+    .sketch div { border: 1px solid #b9a98a; }
+    .plate figcaption { font-size: 0.85rem; color: #5d5344; }
+    .flavour { font-size: 0.92rem; color: #5d5344; }
+    .gloss { font-size: 0.88rem; }
+    .credits {
+      margin-top: 2rem; padding-top: 1rem; text-align: center;
+      border-top: 1px solid #b9a98a; font-size: 0.8rem; color: #5d5344;
+    }
+    .credits a { display: block; color: inherit; }
+    .next {
+      display: block; width: 100%; padding: 0.75rem; border: 0;
+      border-radius: 4px; background: #7a2230; color: #fffdf6;
+    }
+    .next:disabled { background: #b9a98a; color: #2b2620; cursor: default; }
+    .switch {
+      display: block; margin: 1.5rem auto 0; padding: 0.4rem;
+      border: 0; background: none; color: #5d5344;
+      font-size: 0.9rem; text-decoration: underline;
+    }
+    button:focus-visible { outline: 3px solid #2f5d8a; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <h1>Vauxhall Gardens</h1>
+  <main id="stage"></main>
+  <!-- PLAYBILL_SCRIPT -->
+</body>
+</html>

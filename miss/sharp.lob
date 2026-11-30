@@ -1,0 +1,45 @@
+#Miss Sharp
+
+_In which our heroine is introduced, possessed of nothing but green
+eyes, good French and a perfect understanding of everybody._
+
+Rebecca Sharp, lately of Miss Pinkerton's academy on Chiswick Mall and
+about to go as governess to the Crawleys, is the player of the first
+set. Her wardrobe is #Evening Dress: one frock of her own, and the rest
+given or lent by Amelia.
+
+Her station is a permanent #Society garment. It goes into every outfit
+she wears, it cannot be discarded, and it is never remembered, so it
+reads at full strength every time. When she marries she becomes Mrs
+Rawdon Crawley, and this module moves to mrs/rawdon/crawley.lob with a
+different station card.
+
+    const MISS_SHARP_STATION: Garment = {
+      id: 'station-governess',
+      name: 'A governess',
+      signs: ['governess'],
+      kind: 'station',
+      cost: 0,
+      flavour: 'Engaged to the Crawleys of Queen\'s Crawley, and everyone has been told.',
+      permanent: true,
+    };
+
+    const STARTING_DECK: readonly Garment[] = EVENING_DRESS;
+
+To dress Miss Sharp for an evening is to add her chosen garments to
+her station.
+
+    function dressSharp(choice: readonly Garment[]): Garment[] {
+      return [MISS_SHARP_STATION, ...choice];
+    }
+
+~example
+    dressSharp([]).length === 1
+    dressSharp([SPRIGGED_MUSLIN])[0] === MISS_SHARP_STATION
+    dressSharp(STARTING_DECK).every(g => g.cost >= 0)
+
+---
+
+#References
+    #Society
+    #Evening Dress

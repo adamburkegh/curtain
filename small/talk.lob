@@ -1,0 +1,58 @@
+#Small Talk
+
+_Of what a young lady may say, or let fall, when she is left alone with
+a gentleman who will not come to the point._
+
+The first conduct set. A conduct card is a #Society card with no cost:
+it says something by its signs, as a garment does, and is played in a
+phase. Flavour strings are player-facing text.
+
+The set follows chapter six of the novel. Jos tells Becky his Indian
+stories yet again, she is jostled into his arms at the panorama, and
+she says she would like to see India. Hinting is invented, as the card
+that goes too far with a shy man.
+
+The first three are feigned, and say so by a sign that only a reader of
+people will catch. The hint is not: she does want a home.
+
+    const ASK_ABOUT_INDIA: Card = {
+      id: 'ask-about-india',
+      name: 'Long to see India',
+      signs: ['india', 'attentive', 'feigned'],
+      flavour: 'The fifth question about elephants, and asked like the first.',
+    };
+
+    const HEAR_IT_AGAIN: Card = {
+      id: 'hear-it-again',
+      name: 'Hear the story again',
+      signs: ['attentive', 'flattering', 'feigned'],
+      flavour: 'It has been told six times. It improves, if one listens hard.',
+    };
+
+    const STUMBLE: Card = {
+      id: 'stumble',
+      name: 'Stumble, with a little shriek',
+      signs: ['tender', 'feigned'],
+      flavour: 'Somebody trod on a foot. It may even have been an accident.',
+    };
+
+    const HINT: Card = {
+      id: 'hint',
+      name: 'Sigh for a home of one\'s own',
+      signs: ['tender', 'forward'],
+      flavour: 'Mamma would have managed it in ten minutes.',
+    };
+
+    const SMALL_TALK: readonly Card[] = [
+      ASK_ABOUT_INDIA, HEAR_IT_AGAIN, STUMBLE, HINT,
+    ];
+
+~example
+    SMALL_TALK.length === 4
+    SMALL_TALK.every(c => c.flavour.length > 0)
+    new Set(SMALL_TALK.map(c => c.id)).size === SMALL_TALK.length
+
+---
+
+#References
+    #Society

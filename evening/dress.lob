@@ -1,0 +1,75 @@
+#Evening Dress
+
+_Of such finery as a young lady without fortune may assemble for an
+evening out, and of which friend each piece came from._
+
+The first wardrobe set, named for the occasion captions on
+Ackermann's fashion plates. Cards are #Society garments; the flavour
+strings are player-facing text and everything else here is
+commentary.
+
+The set is deliberately small. Becky has no money and no credit yet, so
+nothing is bought. In the novel Amelia gives her a sprigged muslin and
+a white cornelian necklace, and Jos has brought his sister two shawls
+from India. The novel does not say what Becky wears to Vauxhall, so
+lending her one of those shawls is an invention.
+
+Two frocks make the first choice of the evening. Becky says in the
+novel that she once had but two in all the world; that she still has a
+plain one, and might wear it here, is another invention. The plain
+frock offends least and delights nobody.
+
+    const PLAIN_FROCK: Garment = {
+      id: 'plain-frock',
+      name: 'Plain frock',
+      signs: ['plain', 'modest'],
+      kind: 'frock',
+      cost: 0,
+      flavour: 'Her own. There is nothing else here of which that is true.',
+    };
+
+    const SPRIGGED_MUSLIN: Garment = {
+      id: 'sprigged-muslin',
+      name: 'Sprigged muslin',
+      signs: ['muslin', 'modest'],
+      kind: 'frock',
+      cost: 0,
+      flavour: 'Too small for Miss Sedley, and large enough to begin with.',
+    };
+
+    const INDIA_SHAWL: Garment = {
+      id: 'india-shawl',
+      name: 'India shawl',
+      signs: ['india', 'showy', 'borrowed'],
+      kind: 'wrap',
+      cost: 0,
+      flavour: 'One of two he brought his sister. He will know it again.',
+    };
+
+    const WHITE_CORNELIAN: Garment = {
+      id: 'white-cornelian',
+      name: 'White cornelian necklace',
+      signs: ['showy'],
+      kind: 'ornament',
+      cost: 0,
+      flavour: 'Given with a kiss, and never, never to be parted with.',
+    };
+
+    const EVENING_DRESS: readonly Garment[] = [
+      PLAIN_FROCK, SPRIGGED_MUSLIN, INDIA_SHAWL, WHITE_CORNELIAN,
+    ];
+
+Every card needs player-facing text and an id no other card shares.
+These are the checks most likely to catch a careless addition.
+
+~example
+    EVENING_DRESS.length === 4
+    EVENING_DRESS.filter(g => g.kind === 'frock').length === 2
+    EVENING_DRESS.every(g => g.flavour.length > 0)
+    new Set(EVENING_DRESS.map(g => g.id)).size === EVENING_DRESS.length
+    owed(EVENING_DRESS) === 0
+
+---
+
+#References
+    #Society

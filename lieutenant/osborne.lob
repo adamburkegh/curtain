@@ -1,0 +1,31 @@
+#Lieutenant Osborne
+
+_Of George Osborne, handsome, conceited, and engaged to the best girl
+in the book, which he has not noticed._
+
+George is the first reader the player cannot win. He reads Becky's
+station before anything else, he thinks a governess too low for a
+family he is to marry into himself, and he has Jos's ear. Show and
+novelty count against her; plainness helps a little, never enough. In
+the novel he is a lieutenant at Vauxhall, and the next morning he mocks
+Jos out of the match rather than arguing him out of it.
+
+He is a #Society reader whose strongest taste is a prejudice.
+
+    const LIEUTENANT_OSBORNE: Reader = {
+      id: 'george-osborne',
+      name: 'Lieutenant Osborne',
+      tastes: {
+        governess: -6, plain: 2, modest: 1, muslin: 1,
+        showy: -2, india: -2, borrowed: -1, new: -1,
+      },
+    };
+
+~example
+    LIEUTENANT_OSBORNE.tastes['governess'] === -6
+    LIEUTENANT_OSBORNE.tastes['plain'] > 0
+
+---
+
+#References
+    #Society
