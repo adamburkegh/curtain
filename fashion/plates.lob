@@ -7,50 +7,104 @@ The plates come from the Casey collection of the Los Angeles Public
 Library. Each record there states that the work is free of known
 restrictions under copyright and may be used by anyone for any purpose.
 The files are the library's medium size, kept in data/plates under the
-library's order numbers, and the build hook embeds them in the page.
+library's order numbers, and the build hook embeds them in the page
+unchanged.
 
-A plate records where it came from, and its size in pixels.
+A plate records the picture and its size, and enough provenance for a
+scholar to find the original and check what was done with it: who holds
+it and how they catalogue it, the exact file taken and when, and the
+terms it is offered on. The caption is ours. The rights are quoted from
+the source when the source states them, and are marked as our own
+assessment when it does not.
+
+    type RightsFrom = 'quoted' | 'assessed';
 
     interface Plate {
       readonly file: string;
       readonly width: number;
       readonly height: number;
       readonly caption: string;
+      readonly catalogued: string;
       readonly work: string;
       readonly date: string;
+      readonly holder: string;
+      readonly identifier: string;
       readonly record: string;
+      readonly source: string;
+      readonly retrieved: string;
+      readonly rights: string;
+      readonly rightsFrom: RightsFrom;
+    }
+
+    function documented(plate: Plate): boolean {
+      const filled = [
+        plate.caption, plate.catalogued, plate.work, plate.date,
+        plate.holder, plate.identifier, plate.rights,
+      ].every(text => text.trim().length > 0);
+      return filled
+        && /^https:\/\//.test(plate.record)
+        && /^https:\/\//.test(plate.source)
+        && /^\d{4}-\d{2}-\d{2}$/.test(plate.retrieved);
+    }
+
+The library's rights statement, as its records give it.
+
+    const LAPL_RIGHTS = 'This work has been identified as being free of '
+      + 'known restrictions under copyright law, including all related and '
+      + 'neighboring rights. You can copy, modify, distribute and perform '
+      + 'the work, even for commercial purposes, all without asking '
+      + 'permission.';
+
+    const LAPL = 'Los Angeles Public Library, Fashion Plate Collection';
+
+    function laplRecord(id: number): string {
+      return `https://tessa2.lapl.org/digital/collection/fashion/id/${id}`;
+    }
+
+    function laplMedium(id: number): string {
+      return 'https://tessa2.lapl.org/digital/download/collection/fashion/id/'
+        + `${id}/size/medium`;
     }
 
     const VITTORIA_FETE: Plate = {
       file: 'data/plates/rbc0466.jpg', width: 500, height: 693,
       caption: 'Vauxhall Vittoria Fete dress',
-      work: 'La Belle Assemblée',
-      date: 'October 1813',
-      record: 'https://tessa2.lapl.org/digital/collection/fashion/id/433',
+      catalogued: 'La Belle Assemblee. "Vauxhall Vittoria Fete dress."',
+      work: 'La Belle Assemblée', date: 'October 1813',
+      holder: LAPL, identifier: 'rbc0466; v. 4, plate 113',
+      record: laplRecord(433), source: laplMedium(433),
+      retrieved: '2026-11-30', rights: LAPL_RIGHTS, rightsFrom: 'quoted',
     };
 
     const GREEN_SHAWL: Plate = {
       file: 'data/plates/rbc0450.jpg', width: 500, height: 719,
       caption: 'White dress with a green embroidered shawl',
-      work: 'Ackermann\'s Repository',
-      date: 'June 1813',
-      record: 'https://tessa2.lapl.org/digital/collection/fashion/id/390',
+      catalogued: 'Ackerman\'s Repository. "Ankle length white dress."',
+      work: 'Ackermann\'s Repository', date: 'June 1813',
+      holder: LAPL, identifier: 'rbc0450; v. 4, plate 97',
+      record: laplRecord(390), source: laplMedium(390),
+      retrieved: '2026-11-30', rights: LAPL_RIGHTS, rightsFrom: 'quoted',
     };
 
     const READING_LADY: Plate = {
       file: 'data/plates/rbc0370.jpg', width: 500, height: 671,
       caption: 'Morning dress',
-      work: 'Ackermann\'s Repository',
-      date: 'September 1811',
-      record: 'https://tessa2.lapl.org/digital/collection/fashion/id/310',
+      catalogued: 'Ackerman\'s Repository. "Morning dress."',
+      work: 'Ackermann\'s Repository', date: 'September 1811',
+      holder: LAPL, identifier: 'rbc0370; v. 4, plate 17',
+      record: laplRecord(310), source: laplMedium(310),
+      retrieved: '2026-12-01', rights: LAPL_RIGHTS, rightsFrom: 'quoted',
     };
 
     const BLUE_SPRIGS: Plate = {
       file: 'data/plates/rbc0661.jpg', width: 500, height: 757,
       caption: 'Evening dress',
-      work: 'Ladies\' Monthly Museum',
-      date: 'August 1819',
-      record: 'https://tessa2.lapl.org/digital/collection/fashion/id/630',
+      catalogued: 'Ladies\' Monthly Museum. "Fashionable evening & walking '
+        + 'dresses for August, 1819."',
+      work: 'Ladies\' Monthly Museum', date: 'August 1819',
+      holder: LAPL, identifier: 'rbc0661; v. 6, plate 79',
+      record: laplRecord(630), source: laplMedium(630),
+      retrieved: '2026-12-01', rights: LAPL_RIGHTS, rightsFrom: 'quoted',
     };
 
     const PLATES: readonly Plate[] = [
@@ -65,6 +119,9 @@ A plate records where it came from, and its size in pixels.
     new Set(PLATES.map(p => p.file)).size === PLATES.length
     PLATES.every(p => p.file.startsWith('data/plates/'))
     PLATES.every(p => p.record.startsWith('https://tessa2.lapl.org/'))
+    PLATES.every(documented)
+    PLATES.every(p => p.rightsFrom === 'quoted')
+    !documented({ ...GREEN_SHAWL, retrieved: 'last week' })
     credit(GREEN_SHAWL).endsWith('Repository, June 1813.')
 
 ##Crops

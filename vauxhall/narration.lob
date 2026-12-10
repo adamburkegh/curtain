@@ -100,6 +100,11 @@ Every garment in the wardrobe and every #Small Talk card has one.
       'hear-it-again': 'Attention, the one luxury he cannot buy in London.',
       'stumble': 'A lady may not walk into a gentleman\'s arms. She may fall.',
       'hint': 'A mother could say it for her. From her own lips it is bold.',
+      'green-purse': para(
+        'A lady does not give a gentleman presents. She may give him a thing',
+        'she made with her own hands, and both of them will know what it',
+        'means.',
+      ),
     };
 
 ~example
@@ -142,8 +147,12 @@ added without one fails the claim below. Most of the lines are for
           'not mind it.',
         ),
         'hint': para(
-          'At the word home he turns pink, is rather pleased, and looks about',
-          'him for the gate.',
+          'At the word home he turns pink, and squeezes her arm, and does not',
+          'look about him for the gate at all.',
+        ),
+        'green-purse': para(
+          'He knows the purse. He held the silk for it. He puts it next his',
+          'heart, under three waistcoats, and pats it.',
         ),
       },
       'george-osborne': {
@@ -214,6 +223,31 @@ Some readers have a line for when no card says anything to them.
     unexplained(VAUXHALL_PHASES[1].readers, SMALL_TALK).length === 0
     unexplained([MR_JOSEPH_SEDLEY], [UNWRITTEN]).join().endsWith('unwritten')
 
+A reader who can take fright at a card needs a line for that too: what
+he does when he runs. In the novel Jos was once half killed at a tiger
+hunt, not by the tiger but by the fright.
+
+    const FRIGHTS: LinesById = {
+      'hint': para(
+        'At the word home he goes from pink to white. He remembers that his',
+        'mother will be wondering where they are, and walks Miss Sharp back',
+        'to the box faster than she has known him walk anywhere.',
+      ),
+      'green-purse': para(
+        'He looks at the purse as a man looks at a summons. He thanks her,',
+        'very red, puts it in the wrong pocket, and walks her back to the box',
+        'at the pace he last kept up in front of a tiger.',
+      ),
+    };
+
+    function canFrighten(reader: Reader, card: Card): boolean {
+      return card.signs.some(sign => sign in (reader.nerve ?? {}));
+    }
+
+~example
+    SMALL_TALK.filter(c => canFrighten(MR_JOSEPH_SEDLEY, c)).length === 2
+    SMALL_TALK.every(c => !canFrighten(MR_JOSEPH_SEDLEY, c) || c.id in FRIGHTS)
+
 ##The Rest Of The Evening
 
     const WALK_BEGINS = para(
@@ -226,7 +260,9 @@ Some readers have a line for when no card says anything to them.
     const WALK_RULE = para(
       'He has been looking at the gown all evening, and it will not strike him',
       'a second time as it did the first. What she does must carry the rest,',
-      'and it is not long until the fireworks.',
+      'and there is time for three things before the fireworks, one at a',
+      'time. Watch him. He is a shy man, and must be won before he can bear',
+      'to have anything said plainly.',
     );
 
     const NEARLY_PROPOSED = para(
@@ -288,9 +324,10 @@ Some readers have a line for when no card says anything to them.
     ];
 
     const CHELTENHAM = para(
-      'The day after that there is a note, and it is for Amelia. Mr Sedley has',
-      'been unwell. He leaves today for Cheltenham. He begs that Miss Sharp',
-      'will forget every word he may have said at that fatal supper.',
+      'The day after that a note comes, folded small and sealed. It is for',
+      'Amelia. Mr Sedley has been unwell. He leaves today for Cheltenham. He',
+      'begs that Miss Sharp will forget every word he may have said at that',
+      'fatal supper.',
     );
 
     const LESSON_IF_PLEASED = para(
@@ -306,6 +343,48 @@ Some readers have a line for when no card says anything to them.
       'and he had read the governess before he read the gown.',
     );
 
+If she ran Jos off on the walk, there is no song at supper and nothing
+for George to do in the morning.
+
+    const FLED_BOX: readonly string[] = [
+      para(
+        'Supper is laid in the box. Mr Sedley sits as far from Miss Sharp as',
+        'four places allow, and drinks the rack punch by himself, steadily,',
+        'without singing a note. George asks what is the matter with him.',
+        'Amelia asks what is the matter with Rebecca. Nobody says.',
+      ),
+    ];
+
+    const FLED_MORNING: readonly string[] = [
+      para(
+        'George calls at the lodgings next morning, ready to be very funny,',
+        'and finds nothing to be funny about. Mr Sedley did not make a show of',
+        'himself. He has a head, and a fright, and he has quite made up his',
+        'own mind.',
+      ),
+    ];
+
+    const FLED_NOTE = para(
+      'The day after that a note comes for Amelia. Mr Sedley has been',
+      'unwell, and leaves today for Cheltenham. He sends his compliments to',
+      'Miss Sharp, and nothing else at all.',
+    );
+
+    const LESSON_IF_FLED = para(
+      'There was no need of George this time. She went too fast for a shy',
+      'man, and he ran. A governess may want a great many things, but she',
+      'must wait to be asked for them.',
+    );
+
+In the novel old Mr Sedley sends Becky off with some guineas in a purse.
+If she still has her own, the Manager remarks on it.
+
+    const PURSE_KEPT = para(
+      'She does leave with a purse: old Mr Sedley\'s, with guineas in it, and',
+      'she kisses his hand for it. The green silk one is still in her',
+      'workbox. It will keep.',
+    );
+
     const QUEENS_CRAWLEY = para(
       'Miss Sharp packs her box for Queen\'s Crawley. She will not make the',
       'same mistake again. She will make better ones.',
@@ -317,6 +396,7 @@ Some readers have a line for when no card says anything to them.
 
 ~example
     [PROLOGUE, CAST, SUPPER, VISIT_BEGINS].every(t => t.length > 1)
+    [FLED_BOX, FLED_MORNING].every(t => t.length === 1)
     CAST.length === VAUXHALL_PARTY.length
 
 ---

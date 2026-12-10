@@ -14,9 +14,12 @@ The player dresses #Miss Sharp from her #Evening Dress, then gives her
 ##Moods
 
 The player is shown moods, as clues, and not the numbers behind them. A
-switch shows the numbers for tuning.
+switch shows the numbers for tuning. The top two moods are the marks of
+Jos's nerve, so that a player watching him can tell when he will bear
+a hint, and when a purse.
 
     function mood(approval: number): string {
+      if (approval >= 10) return 'enchanted';
       if (approval >= 5) return 'delighted';
       if (approval > 0) return 'pleased';
       if (approval === 0) return 'unmoved';
@@ -30,9 +33,18 @@ switch shows the numbers for tuning.
         : line;
     }
 
+Opinions come in halves, so a mood begins at a mark when half a point
+less reads differently.
+
+    function changesMood(mark: number): boolean {
+      return mood(mark) !== mood(mark - 0.5);
+    }
+
 ~example
+    mood(10) === 'enchanted'
     mood(6) === 'delighted'
     mood(1.5) === 'pleased'
+    Object.values(MR_JOSEPH_SEDLEY.nerve ?? {}).every(changesMood)
     mood(0) === 'unmoved'
     mood(-4) === 'cool'
     mood(-6) === 'offended'
@@ -42,24 +54,29 @@ switch shows the numbers for tuning.
 ##The Table
 
 The table is where the player has got to: dressing for the gardens,
-choosing what to do on the walk, or past choosing.
+choosing what to do on the walk, or past choosing. It also says which
+page is open, the game or one of the pages about it, so that a player
+can read those and come back to the evening where it was left.
+
+    type Page = 'game' | 'about' | 'provenance';
 
     interface Table {
       readonly phase: number;
       readonly outfit: readonly Garment[];
       readonly conduct: readonly Card[];
       readonly numbers: boolean;
+      readonly page: Page;
     }
 
     const OPENING: Table = {
-      phase: 0, outfit: [], conduct: [], numbers: false,
+      phase: 0, outfit: [], conduct: [], numbers: false, page: 'game',
     };
 
     function playOn(table: Table): Play {
       return sharpPlays(table.outfit, table.conduct);
     }
 
-A chosen card can be put back. Past the limit, a further card is not
+A garment chosen can be put back. Past the limit, a further card is not
 taken up.
 
     function toggled<T extends Card>(
@@ -69,7 +86,25 @@ taken up.
       return chosen.length < limit ? [...chosen, card] : chosen;
     }
 
-    const WALK_LIMIT = VAUXHALL_PHASES[1].conductLimit;
+    const WALK_LIMIT = THE_WALK.conductLimit;
+
+What is said on the walk cannot be taken back. The conversation stays
+open until the beats run out or Jos runs off, and only what has not yet
+been said can be said next.
+
+    function walkOpen(table: Table): boolean {
+      return !bolts(playOn(table)) && table.conduct.length < WALK_LIMIT;
+    }
+
+    function unsaid(table: Table): readonly Card[] {
+      return SMALL_TALK.filter(card => !table.conduct.includes(card));
+    }
+
+    function onward(table: Table): string {
+      if (bolts(playOn(table))) return 'Back to the box';
+      if (!walkOpen(table)) return 'Hear the bell';
+      return table.conduct.length === 0 ? 'Say nothing' : 'Say no more';
+    }
 
 Putting on one frock takes off the other.
 
@@ -93,7 +128,14 @@ Putting on one frock takes off the other.
     toggled([], STUMBLE, 2).length === 1
     toggled([STUMBLE], STUMBLE, 2).length === 0
     toggled([STUMBLE, HINT], ASK_ABOUT_INDIA, 2).length === 2
-    WALK_LIMIT === 2
+    WALK_LIMIT === 3
+
+~example
+    walkOpen(PLAINLY) && onward(PLAINLY) === 'Say nothing'
+    onward(WELL_PLAYED) === 'Say no more'
+    !walkOpen(FLUSTERED) && onward(FLUSTERED) === 'Back to the box'
+    unsaid(WELL_PLAYED).length === 3
+    !unsaid(WELL_PLAYED).includes(HEAR_IT_AGAIN)
 
 ##The Lines
 
@@ -128,20 +170,32 @@ player can see why.
       ];
     }
 
-    function walkLines(table: Table): readonly string[] {
+On the walk each beat is told as it is played: what Jos made of it,
+and how he now stands. The beat that frightens him gets his fright
+instead, and nothing after it is heard.
+
+    function beatLines(table: Table): readonly string[] {
       const play = playOn(table);
-      const [jos] = readEvening(VAUXHALL_PHASES, play)[1];
-      return [
-        explained(MR_JOSEPH_SEDLEY, jos, table.conduct, table.numbers),
-        readyToPropose(play) ? NEARLY_PROPOSED : ONLY_ELEPHANTS,
-      ];
+      const fled = boltsAt(play);
+      const heard = fled < 0 ? table.conduct : table.conduct.slice(0, fled + 1);
+      return heard.map((card, beat) => {
+        if (beat === fled) return FRIGHTS[card.id];
+        const after = josBefore(play, beat + 1);
+        const sums = table.numbers ? ` (${after})` : '';
+        const line = reaction(MR_JOSEPH_SEDLEY, card);
+        return `${line} He is ${mood(after)}.${sums}`;
+      });
+    }
+
+    function bellLines(table: Table): readonly string[] {
+      return [readyToPropose(playOn(table)) ? NEARLY_PROPOSED : ONLY_ELEPHANTS];
     }
 
 The ending is told in steps, so that each can wait for the player to
-ask for it: the walk's end, the supper, the visit and the answer. The
-visit is paid by #Lieutenant Osborne, and says what it did to Jos's
-mind, since that is where the evening is lost and the player is not
-there to see it.
+ask for it: the bell, the supper, the visit and the answer. The visit
+is paid by #Lieutenant Osborne, and says what it did to Jos's mind,
+since that is where the evening is lost and the player is not there to
+see it.
 
     function supperLines(): readonly string[] {
       return [VAUXHALL_REMARKS[3], ...SUPPER];
@@ -161,6 +215,10 @@ there to see it.
       ];
     }
 
+    function purseLines(table: Table): readonly string[] {
+      return table.conduct.includes(GREEN_PURSE) ? [] : [PURSE_KEPT];
+    }
+
     function answerLines(table: Table): readonly string[] {
       const play = playOn(table);
       if (carried(play)) return CARRIED;
@@ -168,9 +226,25 @@ there to see it.
       return [
         CHELTENHAM,
         pleased ? LESSON_IF_PLEASED : LESSON_IF_NOT,
+        ...purseLines(table),
         QUEENS_CRAWLEY,
       ];
     }
+
+    function fledLines(table: Table): readonly string[] {
+      return [FLED_NOTE, LESSON_IF_FLED, ...purseLines(table), QUEENS_CRAWLEY];
+    }
+
+~example
+    beatLines(WELL_PLAYED).length === 2
+    beatLines(WELL_PLAYED)[0].endsWith('He is enchanted.')
+    beatLines({ ...WELL_PLAYED, numbers: true })[1].endsWith('(20.5)')
+    beatLines(FLUSTERED)[0] === FRIGHTS['hint']
+    beatLines(PLAINLY).length === 0
+    bellLines(WELL_PLAYED)[0] === NEARLY_PROPOSED
+    bellLines(PLAINLY)[0] === ONLY_ELEPHANTS
+    answerLines(WELL_PLAYED).includes(PURSE_KEPT)
+    fledLines(FLUSTERED).includes(LESSON_IF_FLED)
 
 ~example
     gardensLines(WELL_PLAYED)[2].startsWith('Mr Joseph Sedley is delighted.')
@@ -180,12 +254,10 @@ there to see it.
     gardensLines(PLAINLY)[2].startsWith('Mr Joseph Sedley is cool.')
     gardensLines(WELL_PLAYED).includes(VAUXHALL_REMARKS[1])
     !gardensLines(PLAINLY).includes(VAUXHALL_REMARKS[1])
-    walkLines(WELL_PLAYED).includes(NEARLY_PROPOSED)
-    walkLines(PLAINLY).includes(ONLY_ELEPHANTS)
     supperLines()[0] === VAUXHALL_REMARKS[3]
-    visitLines(WELL_PLAYED).join().includes('was delighted. He is now offended')
-    !visitLines(WELL_PLAYED).join().includes('-6.5')
-    visitLines({ ...WELL_PLAYED, numbers: true }).join().includes('-6.5')
+    visitLines(WELL_PLAYED).join().includes('was enchanted. He is now offended')
+    !visitLines(WELL_PLAYED).join().includes('-15.5')
+    visitLines({ ...WELL_PLAYED, numbers: true }).join().includes('-15.5')
     answerLines(WELL_PLAYED).includes(LESSON_IF_PLEASED)
     answerLines(PLAINLY).includes(LESSON_IF_NOT)
 
@@ -202,7 +274,7 @@ from it, and perhaps one of the #Pencil Sketches.
 
     const ENDING: readonly Step[] = [
       {
-        title: 'The Walk', lines: walkLines,
+        title: 'The Bell', lines: bellLines,
         next: 'Go in to supper', sketch: WALK_SKETCH,
       },
       {
@@ -213,12 +285,90 @@ from it, and perhaps one of the #Pencil Sketches.
         title: 'The Morning After', lines: visitLines,
         next: 'Await the post', sketch: MORNING_SKETCH,
       },
-      { title: 'The Post', lines: answerLines, next: 'Play again' },
+      {
+        title: 'The Post', lines: answerLines,
+        next: 'Play again', sketch: POST_SKETCH,
+      },
     ];
+
+If Jos ran from the walk, the evening ends another way, a step shorter
+and with no song. Its pictures are a subset of the usual ending's, so
+the Provenance page need not know about it.
+
+    const FLED_ENDING: readonly Step[] = [
+      {
+        title: 'Back To The Box', lines: () => FLED_BOX,
+        next: 'The morning after',
+      },
+      {
+        title: 'The Morning After', lines: () => FLED_MORNING,
+        next: 'Await the post', sketch: MORNING_SKETCH,
+      },
+      {
+        title: 'The Post', lines: fledLines,
+        next: 'Play again', sketch: POST_SKETCH,
+      },
+    ];
+
+    function ending(table: Table): readonly Step[] {
+      return bolts(playOn(table)) ? FLED_ENDING : ENDING;
+    }
 
 ~example
     ENDING.length === 4
+    ENDING.filter(s => s.sketch !== undefined).length === 4
     ENDING.every(s => s.lines(WELL_PLAYED).length > 0)
+    ending(FLUSTERED) === FLED_ENDING && ending(WELL_PLAYED) === ENDING
+    FLED_ENDING.every(s => s.lines(FLUSTERED).length > 0)
+    FLED_ENDING.every(s => !s.sketch || ENDING.some(e => e.sketch === s.sketch))
+
+##Where The Pictures Are
+
+The Provenance page says where each picture appears, and whether it is
+shown whole or cropped, by asking the game itself rather than keeping a
+second list that could drift. Every picture recorded must be used
+somewhere, so a record left behind by a picture that was taken out
+fails the claim below.
+
+    const RECORDED: readonly Plate[] = [...PLATES, ...SKETCHES];
+
+    function cropsOf(plate: Plate): readonly Crop[] {
+      return [
+        ...Object.values(CROPS),
+        ...ENDING.flatMap(step => step.sketch ? [step.sketch] : []),
+      ].filter(crop => crop.plate === plate);
+    }
+
+    function usesOf(plate: Plate): readonly string[] {
+      const opening = plate === VITTORIA_FETE ? ['the opening picture'] : [];
+      const cards = STARTING_DECK
+        .filter(card => CROPS[card.id]?.plate === plate)
+        .map(card => `the ${card.name} card`);
+      const scenes = ENDING
+        .filter(step => step.sketch?.plate === plate)
+        .map(step => `the scene ${step.title}`);
+      return [...opening, ...cards, ...scenes];
+    }
+
+    function croppedOnScreen(plate: Plate): boolean {
+      return cropsOf(plate).some(crop => (
+        crop.width < plate.width || crop.height < plate.height
+      ));
+    }
+
+    function shownWhole(plate: Plate): boolean {
+      return plate === VITTORIA_FETE || cropsOf(plate).some(crop => (
+        crop.width === plate.width && crop.height === plate.height
+      ));
+    }
+
+~example
+    RECORDED.every(plate => usesOf(plate).length > 0)
+    usesOf(VITTORIA_FETE).length === 2
+    usesOf(THE_POST_BAG)[0] === 'the scene The Post'
+    croppedOnScreen(BLUE_SPRIGS) && !shownWhole(BLUE_SPRIGS)
+    shownWhole(THE_POST_BAG) && !croppedOnScreen(THE_POST_BAG)
+    shownWhole(VITTORIA_FETE) && croppedOnScreen(VITTORIA_FETE)
 
 ##Drawing
 
@@ -299,18 +449,73 @@ readers. A sketch is announced by its caption.
       return scene;
     }
 
-    function drawnCredits(): HTMLElement {
+    function drawnCredits(go: (next: Partial<Table>) => void): HTMLElement {
       const credits = newElement('footer', 'credits', '');
-      credits.append(newElement(
-        'p', '', 'Plates: Los Angeles Public Library. '
-          + 'Sketches: W. M. Thackeray, Ohio State University copy.',
-      ));
-      for (const plate of [...PLATES, ...SKETCHES]) {
-        const link = newElement('a', '', credit(plate)) as HTMLAnchorElement;
-        link.href = plate.record;
-        credits.append(link);
-      }
+      credits.append(
+        newElement(
+          'p', '', 'Plates: Los Angeles Public Library. Sketches: '
+            + 'W. M. Thackeray, from the Internet Archive and Project '
+            + 'Gutenberg.',
+        ),
+        drawnButton('switch', 'About this game', () => go({ page: 'about' })),
+      );
       return credits;
+    }
+
+The About and Provenance pages lay out the #Colophon. A record's fields
+become a definition list, with addresses as links.
+
+    function drawnRecord(plate: Plate): HTMLElement {
+      const record = newElement('section', 'record', '');
+      record.append(newElement('h3', '', plate.caption));
+      const list = newElement('dl', '', '');
+      const fields = provenance(
+        plate, usesOf(plate), croppedOnScreen(plate), shownWhole(plate),
+      );
+      for (const field of fields) {
+        const value = newElement('dd', '', '');
+        if (field.href) {
+          const link = newElement('a', '', field.text) as HTMLAnchorElement;
+          link.href = field.href;
+          value.append(link);
+        } else {
+          value.textContent = field.text;
+        }
+        list.append(newElement('dt', '', field.label), value);
+      }
+      record.append(list);
+      return record;
+    }
+
+    function drawnAbout(go: (next: Partial<Table>) => void): HTMLElement {
+      const scene = drawnScene('About this game', ABOUT);
+      scene.append(
+        drawnButton(
+          'next', 'Provenance of the pictures',
+          () => go({ page: 'provenance' }),
+        ),
+        drawnButton('switch', 'Back to the game', () => go({ page: 'game' })),
+      );
+      return scene;
+    }
+
+    function drawnProvenance(
+      go: (next: Partial<Table>) => void,
+    ): HTMLElement {
+      const scene = drawnScene('Provenance', PROVENANCE_INTRO);
+      for (const plate of RECORDED) scene.append(drawnRecord(plate));
+      scene.append(newElement('h3', '', 'The text of the novel'));
+      for (const line of TEXT_SOURCE) {
+        scene.append(newElement('p', 'line', line));
+      }
+      const textLink = newElement('a', '', TEXT_RECORD) as HTMLAnchorElement;
+      textLink.href = TEXT_RECORD;
+      scene.append(textLink);
+      scene.append(
+        drawnButton('switch', 'Back to About', () => go({ page: 'about' })),
+        drawnButton('switch', 'Back to the game', () => go({ page: 'game' })),
+      );
+      return scene;
     }
 
 A step forward brings its scene into view. Choosing a card does not move
@@ -329,7 +534,7 @@ the page.
       for (const line of CAST) scene.append(newElement('p', 'line', line));
       const ready = dressed(table.outfit);
       const enter = drawnButton(
-        'next', ready ? 'Enter the Gardens' : 'She must wear a frock',
+        'next', ready ? 'Enter the Gardens' : 'One must wear a frock',
         () => go({ phase: 1 }),
       );
       enter.disabled = !ready;
@@ -343,32 +548,55 @@ the page.
       return scene;
     }
 
+The walk stays on the page once it is over, so the conversation can be
+read back. While it is open, the cards not yet played are offered one
+beat at a time.
+
+    const TIME_LEFT = [
+      'nothing more', 'one thing more', 'two things more', 'three things',
+    ];
+
     function drawnWalk(
       table: Table, go: (next: Partial<Table>) => void,
     ): HTMLElement {
-      const scene = drawnScene('The Walk', [WALK_BEGINS, WALK_RULE]);
-      const ask = `What will she do? Choose up to ${WALK_LIMIT}.`;
-      scene.append(
-        newElement('p', 'ask', ask),
-        drawnCards(SMALL_TALK, table.conduct, card => go({
-          conduct: toggled(table.conduct, card, WALK_LIMIT),
-        })),
-        drawnButton('next', 'Walk with Mr Sedley', () => go({ phase: 2 })),
+      const scene = drawnScene(
+        'The Walk', [WALK_BEGINS, WALK_RULE, ...beatLines(table)],
       );
+      if (table.phase > 1) return scene;
+      if (walkOpen(table)) {
+        const left = TIME_LEFT[WALK_LIMIT - table.conduct.length];
+        scene.append(
+          newElement('p', 'ask', `What will she do? Time for ${left}.`),
+          drawnCards(unsaid(table), [], card => go({
+            conduct: [...table.conduct, card],
+          })),
+        );
+      }
+      scene.append(drawnButton('next', onward(table), () => go({ phase: 2 })));
       return scene;
     }
 
     function draw(stage: HTMLElement, table: Table): void {
       const go = (next: Partial<Table>) => {
         draw(stage, { ...table, ...next });
-        if (next.phase !== undefined) showLatest(stage);
+        if (next.page !== undefined) window.scrollTo(0, 0);
+        else if (next.phase !== undefined) showLatest(stage);
       };
+      if (table.page === 'about') {
+        stage.replaceChildren(drawnAbout(go));
+        return;
+      }
+      if (table.page === 'provenance') {
+        stage.replaceChildren(drawnProvenance(go));
+        return;
+      }
       stage.replaceChildren(table.phase === 0
         ? drawnDressing(table, go)
         : drawnScene('The Gardens', gardensLines(table)));
-      if (table.phase === 1) stage.append(drawnWalk(table, go));
+      if (table.phase >= 1) stage.append(drawnWalk(table, go));
 
-      const told = ENDING.slice(0, Math.max(0, table.phase - 1));
+      const steps = ending(table);
+      const told = steps.slice(0, Math.max(0, table.phase - 1));
       for (const step of told) {
         stage.append(drawnScene(step.title, step.lines(table), step.sketch));
       }
@@ -376,7 +604,7 @@ the page.
       if (latest) {
         const again = { ...OPENING, numbers: table.numbers };
         stage.append(drawnButton('next', latest.next, () => go(
-          told.length < ENDING.length ? { phase: table.phase + 1 } : again,
+          told.length < steps.length ? { phase: table.phase + 1 } : again,
         )));
       }
 
@@ -385,7 +613,7 @@ the page.
           'switch', table.numbers ? 'Hide the numbers' : 'Show the numbers',
           () => go({ numbers: !table.numbers }),
         ),
-        drawnCredits(),
+        drawnCredits(go),
       );
     }
 
@@ -400,12 +628,14 @@ the page.
 
     const WELL_PLAYED: Table = {
       phase: 2, outfit: [SPRIGGED_MUSLIN, INDIA_SHAWL],
-      conduct: [ASK_ABOUT_INDIA, HEAR_IT_AGAIN], numbers: false,
+      conduct: [ASK_ABOUT_INDIA, HEAR_IT_AGAIN], numbers: false, page: 'game',
     };
 
     const PLAINLY: Table = {
       ...OPENING, phase: 2, outfit: [PLAIN_FROCK],
     };
+
+    const FLUSTERED: Table = { ...PLAINLY, conduct: [HINT] };
 
 #References
     #Society
@@ -418,3 +648,4 @@ the page.
     #Vauxhall Narration
     #Fashion Plates
     #Pencil Sketches
+    #Colophon

@@ -7,13 +7,21 @@ The first conduct set. A conduct card is a #Society card with no cost:
 it says something by its signs, as a garment does, and is played in a
 phase. Flavour strings are player-facing text.
 
-The set follows chapter six of the novel. Jos tells Becky his Indian
-stories yet again, she is jostled into his arms at the panorama, and
-she says she would like to see India. Hinting is invented, as the card
-that goes too far with a shy man.
+The set follows chapters four and six of the novel. Jos tells Becky his
+Indian stories yet again, she is jostled into his arms at the panorama,
+and she says she would like to see India. Hinting is invented, as the
+card that goes too far with a shy man.
+
+The purse is Thackeray's. In chapter four Becky nets a green silk purse
+in the drawing-room, tells Jos it is for anyone who wants a purse, and
+has him hold the skein with his hands bound in the silk. Giving it to
+him on the walk is the plainest thing a young lady may do short of
+saying it, and it is bold: a shy man must be well won before he can
+bear it.
 
 The first three are feigned, and say so by a sign that only a reader of
-people will catch. The hint is not: she does want a home.
+people will catch. The hint and the purse are not: she does want a
+home, and she did make the purse for him.
 
     const ASK_ABOUT_INDIA: Card = {
       id: 'ask-about-india',
@@ -43,12 +51,19 @@ people will catch. The hint is not: she does want a home.
       flavour: 'Mamma would have managed it in ten minutes.',
     };
 
+    const GREEN_PURSE: Card = {
+      id: 'green-purse',
+      name: 'Give him the green silk purse',
+      signs: ['tender', 'flattering', 'bold'],
+      flavour: 'For any one who wants a purse, she said. He held the silk.',
+    };
+
     const SMALL_TALK: readonly Card[] = [
-      ASK_ABOUT_INDIA, HEAR_IT_AGAIN, STUMBLE, HINT,
+      ASK_ABOUT_INDIA, HEAR_IT_AGAIN, STUMBLE, HINT, GREEN_PURSE,
     ];
 
 ~example
-    SMALL_TALK.length === 4
+    SMALL_TALK.length === 5
     SMALL_TALK.every(c => c.flavour.length > 0)
     new Set(SMALL_TALK.map(c => c.id)).size === SMALL_TALK.length
 

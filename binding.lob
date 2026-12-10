@@ -21,4 +21,5 @@ that plays in a browser with no server.
     ~external data/plates/vanityfair02_n7.jpg
     ~external data/plates/vanityfair02_n25.jpg
     ~external data/plates/vanityfair02_n28.jpg
+    ~external data/plates/thackerayana_i138.jpg
     ~on-build build-page.ts

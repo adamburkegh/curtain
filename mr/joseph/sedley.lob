@@ -10,15 +10,19 @@ that way himself. Plain things bore him. He has no view of governesses
 at all, which is his whole value to her.
 
 In company he likes attention and flattery, and tenderness more than
-either, but he is shy, and a forward woman frightens him.
+either, but he is shy, and a forward woman frightens him. A forward
+word he can bear once he is delighted, which is an opinion of 5; a
+bold gift not until he is quite enchanted, at 10. Short of that he
+takes fright and runs.
 
     const MR_JOSEPH_SEDLEY: Reader = {
       id: 'jos-sedley',
       name: 'Mr Joseph Sedley',
       tastes: {
         india: 4, showy: 2, modest: 1, plain: -2,
-        attentive: 2, flattering: 2, tender: 3, forward: -2,
+        attentive: 2, flattering: 2, tender: 3, forward: -2, bold: -2,
       },
+      nerve: { forward: 5, bold: 10 },
     };
 
 ~example
@@ -27,6 +31,7 @@ either, but he is shy, and a forward woman frightens him.
     MR_JOSEPH_SEDLEY.tastes['tender'] > MR_JOSEPH_SEDLEY.tastes['flattering']
     MR_JOSEPH_SEDLEY.tastes['forward'] < 0
     MR_JOSEPH_SEDLEY.tastes['plain'] < 0
+    MR_JOSEPH_SEDLEY.nerve?.['bold'] > MR_JOSEPH_SEDLEY.nerve?.['forward']
 
 ---
 

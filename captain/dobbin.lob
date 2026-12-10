@@ -24,12 +24,14 @@ nothing; it becomes the most important fact in the novel much later.
     readCard(CAPTAIN_DOBBIN, STUMBLE, false).approval === -3
     readCard(CAPTAIN_DOBBIN, HEAR_IT_AGAIN, false).approval === -2
 
-The one card he has no quarrel with is the hint, which frightens Jos
-and is the only thing Becky says on the walk that she means.
+The cards he has no quarrel with are the hint and the purse, which are
+the bold ones that can frighten Jos, and the only things Becky does on
+the walk that she means.
 
 ~example
     readCard(CAPTAIN_DOBBIN, HINT, false).approval === 0
-    SMALL_TALK.filter(c => !c.signs.includes('feigned')).length === 1
+    readCard(CAPTAIN_DOBBIN, GREEN_PURSE, false).approval === 0
+    SMALL_TALK.filter(c => !c.signs.includes('feigned')).length === 2
 
 ---
 

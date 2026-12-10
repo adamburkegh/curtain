@@ -36,6 +36,7 @@ are read the same way; a garment also has a cost.
       readonly id: string;
       readonly name: string;
       readonly tastes: Readonly<Record<Sign, number>>;
+      readonly nerve?: Readonly<Record<Sign, number>>;
     }
 
     interface Reading {
@@ -177,16 +178,24 @@ for a phase, keyed by the phase's id.
       return play.conduct[phase.id] ?? [];
     }
 
-An outfit has exactly one frock. A play is allowed when the wearer is
-dressed and no phase has more conduct than its limit.
+An outfit has exactly one frock. Conduct in a phase is a conversation,
+and nothing in it is said twice. A play is allowed when the wearer is
+dressed, and no phase has more conduct than its limit or any card in
+it twice.
 
     function dressed(outfit: readonly Garment[]): boolean {
       return outfit.filter(g => g.kind === 'frock').length === 1;
     }
 
+    function distinct(cards: readonly Card[]): boolean {
+      return new Set(cards.map(card => card.id)).size === cards.length;
+    }
+
     function allowed(phases: readonly Phase[], play: Play): boolean {
-      return dressed(play.outfit)
-        && phases.every(p => conductIn(p, play).length <= p.conductLimit);
+      return dressed(play.outfit) && phases.every(phase => {
+        const said = conductIn(phase, play);
+        return said.length <= phase.conductLimit && distinct(said);
+      });
     }
 
 ~example
@@ -194,6 +203,7 @@ dressed and no phase has more conduct than its limit.
     dressed([MODEST_FROCK, LOUD_SASH, STATION])
     !dressed([LOUD_SASH, STATION])
     !dressed([MODEST_FROCK, MODEST_FROCK])
+    distinct([PLEASANTRY, BOLD_REMARK]) && !distinct([PLEASANTRY, PLEASANTRY])
     allowed([PARLOUR], { ...CHATTING, outfit: [MODEST_FROCK] })
     !allowed([PARLOUR], CHATTING)
     !allowed([OFFSTAGE], { ...IN_FROCK, conduct: { offstage: [PLEASANTRY] } })
@@ -278,6 +288,37 @@ added to the listener's own. A listener nobody noticed is not moved.
     influenced(4, -2, 0) === 4
     influenced(4, -2, 3) === -2
 
+##Beats
+
+Conduct in a phase is played a card at a time, as the beats of a
+conversation, in the order given. A reader's opinion partway through a
+phase is their opinion with only the first beats said. Since nothing is
+said twice, reading the beats one by one comes to the same total as
+reading them together.
+
+    function partway(play: Play, phase: Phase, beats: number): Play {
+      const said = conductIn(phase, play).slice(0, beats);
+      return { ...play, conduct: { ...play.conduct, [phase.id]: said } };
+    }
+
+A shy reader takes fright at some signs unless already won over. A
+reader's nerve gives, for each such sign, the opinion they must have
+reached before they will hear it calmly. A reader with no nerve listed
+for a sign is never frightened by it.
+
+    function frightens(reader: Reader, soFar: number, card: Card): boolean {
+      const nerve = reader.nerve ?? {};
+      return card.signs.some(sign => sign in nerve && soFar < nerve[sign]);
+    }
+
+~example
+    conductIn(PARLOUR, partway(TALKATIVE, PARLOUR, 1)).length === 1
+    opinion(PRUDE, [PARLOUR], partway(TALKATIVE, PARLOUR, 0)) === 0
+    frightens(SHY, 4.5, BOLD_REMARK)
+    !frightens(SHY, 5, BOLD_REMARK)
+    !frightens(SHY, -6, PLEASANTRY)
+    !frightens(PRUDE, -6, BOLD_REMARK)
+
 ##Choices
 
 Decks are small, so a claim about what no player can do is checked by
@@ -290,10 +331,25 @@ trying every choice.
       );
     }
 
+A conversation is an arrangement: the order matters and nothing comes
+twice.
+
+    function arrangements<T>(
+      items: readonly T[], size: number,
+    ): readonly (readonly T[])[] {
+      if (size === 0) return [[]];
+      return items.flatMap((item, i) => arrangements(
+        [...items.slice(0, i), ...items.slice(i + 1)], size - 1,
+      ).map(rest => [item, ...rest]));
+    }
+
 ~example
     subsets([]).length === 1
     subsets(['a', 'b', 'c']).length === 8
     subsets(['a', 'b']).map(s => s.join('')).join(',') === ',a,b,ab'
+    arrangements(['a', 'b', 'c'], 2).length === 6
+    arrangements(['a', 'b'], 2).map(s => s.join('')).join(',') === 'ab,ba'
+    arrangements(['a'], 0).length === 1
 
 ##Debts
 
@@ -320,6 +376,10 @@ does.
       id: 'prude', name: 'A Prude', tastes: { modest: 3, showy: -4 },
     };
 
+    const SHY: Reader = {
+      id: 'shy', name: 'A Shy Man', tastes: {}, nerve: { forward: 5 },
+    };
+
     const MODEST_FROCK: Garment = {
       id: 'modest-frock', name: 'Modest frock', signs: ['modest'],
       kind: 'frock', cost: 0, flavour: '',
@@ -339,6 +399,10 @@ does.
       id: 'pleasantry', name: 'Pleasantry', signs: ['modest'], flavour: '',
     };
 
+    const BOLD_REMARK: Card = {
+      id: 'bold-remark', name: 'Bold remark', signs: ['forward'], flavour: '',
+    };
+
     const PARLOUR: Phase = {
       id: 'parlour', name: 'Parlour', readers: [PRUDE],
       wearerPresent: true, conductLimit: 1,
@@ -352,6 +416,10 @@ does.
     const IN_FROCK: Play = { outfit: [MODEST_FROCK], conduct: {} };
 
     const CHATTING: Play = { outfit: [], conduct: { parlour: [PLEASANTRY] } };
+
+    const TALKATIVE: Play = {
+      outfit: [], conduct: { parlour: [PLEASANTRY, BOLD_REMARK] },
+    };
 
     const PRUDE_HEARD_IT = remember(NO_MEMORY, PRUDE, [PLEASANTRY]);
 

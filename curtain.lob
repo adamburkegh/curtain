@@ -149,10 +149,10 @@ limited too, as conduct is.
 
 Older questions remain: how ensembles combine signs, beyond the plain
 sum that #Society uses now; whether readers learn about the player
-across evenings or only remember garments; how credit and repossession
-are paced; and what the view layer is, given that cards are just HTML
-and CSS and should look like hand-coloured fashion plates on a phone
-held upright.
+across evenings or only remember garments; and how credit and
+repossession are paced. The view layer is answered for now by
+#Playbill: plain HTML and CSS, period plates and Thackeray's own
+sketches, laid out for a phone held upright.
 
 ---
 
@@ -162,13 +162,39 @@ Primary sources are all out of copyright. Georgette Heyer and the
 screen adaptations are not, so period sources come first and
 Regency-romance habits are checked against them.
 
-* Thackeray, Vanity Fair (1847–48), with his own illustrations; Project Gutenberg has the text, and a data file of it would let tests check names and chapter details against the novel.
-* Thackeray, The Book of Snobs, Pendennis, The Newcomes, Henry Esmond, The Virginians, Barry Lyndon.
-* Ackermann's Repository of Arts and La Belle Assemblée, for fashion plates captioned by occasion.
-* Games: the Nikki series, Slay the Spire, Griftlands, Signs of the Sojourner, Balatro, The Case of the Golden Idol, Chants of Sennaar, Strange Horticulture, Return of the Obra Dinn, Pentiment.
+The text of the novel is the Internet Archive's OCR copy of its first
+volume, from Smith, Elder's 1878 edition of the Works, scanned in 2022
+as vanityfair0001will, and kept in data/ while Project Gutenberg was
+out of reach. The cards, the cast and the order of the Vauxhall evening have
+been checked against it by hand. It ought one day to be read by the
+tests as well, so that a claim about a name or a chapter fails when
+the novel disagrees.
+
+The pictures come from two places, and #Fashion Plates and
+#Pencil Sketches record where each one was found. The fashion plates
+are from the Casey collection of the Los Angeles Public Library: plates
+from Ackermann's Repository, La Belle Assemblée and their rivals, each
+record marked free of known restrictions and captioned by occasion,
+which is how the wardrobe sets are named. Thackeray's own drawings are
+from the Ohio State University's copy of the monthly numbers of 1847,
+scanned for the Internet Archive, and from Joseph Grego's Thackerayana
+of 1875, a collection of his sketches, in Project Gutenberg's edition.
+
+Thackeray's other books, which share a cast with this one, are The Book
+of Snobs, Pendennis, The Newcomes, Henry Esmond, The Virginians and
+Barry Lyndon.
+
+The games it borrows from, or argues with, are the Nikki series for
+dressing, Slay the Spire and Balatro for their decks, Griftlands and
+Signs of the Sojourner for conversation as card play, and The Case of
+the Golden Idol, Chants of Sennaar, Strange Horticulture, Return of the
+Obra Dinn and Pentiment for their detective work.
 
 #References
     #Society
     #Miss Sharp
     #Evening Dress
     #Vauxhall Gardens
+    #Fashion Plates
+    #Pencil Sketches
+    #Playbill

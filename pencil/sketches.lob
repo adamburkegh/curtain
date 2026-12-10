@@ -2,40 +2,97 @@
 
 _In which the author is found to have drawn it all himself._
 
-Thackeray illustrated the novel. These are from the Vauxhall chapter in
-the second monthly number, published in 1847, as scanned by the Ohio
-State University for the Internet Archive. The files are page images
-800 pixels wide, kept in data/plates under the Archive's leaf numbers,
-and the drawings are cropped from them as #Fashion Plates does.
+Thackeray illustrated the novel. The first three here are from the
+Vauxhall chapter in the second monthly number, published in 1847, as
+scanned by the Ohio State University for the Internet Archive. The
+files are page images 800 pixels wide, kept in data/plates under the
+Archive's leaf numbers, and the drawings are cropped from them as
+#Fashion Plates does. The Archive's record for the scan states no
+rights; the assessment that an 1847 drawing is out of copyright is
+ours, and the record says so.
+
+    const OSU_COPY = 'The Ohio State University Libraries copy, digitised '
+      + 'for the Internet Archive';
 
     const SKETCH_RECORD = 'https://archive.org/details/vanityfairpenpen02thac';
+
+    const NUMBER_TWO = 'Vanity fair : pen and pencil sketches of English '
+      + 'society, v 2 (London: Punch Office, 1847)';
+
+    const OUT_OF_COPYRIGHT = 'The Archive\'s record states no rights. The '
+      + 'number was published in London in 1847 and Thackeray died in 1863, '
+      + 'so the drawing is long out of copyright.';
+
+    function leaf(n: number): string {
+      return `https://archive.org/download/vanityfairpenpen02thac/page/n${n}`
+        + '_w800.jpg';
+    }
 
     const ON_THE_WALK: Plate = {
       file: 'data/plates/vanityfair02_n25.jpg', width: 802, height: 1277,
       caption: 'Miss Sharp and Mr Sedley on the walk',
-      work: 'Vanity Fair, number 2, page 48',
-      date: '1847',
-      record: SKETCH_RECORD,
+      catalogued: `${NUMBER_TWO}, page 48, a wood engraving in the text`,
+      work: 'Vanity Fair, number 2, page 48', date: '1847',
+      holder: OSU_COPY, identifier: 'vanityfairpenpen02thac, leaf n25',
+      record: SKETCH_RECORD, source: leaf(25),
+      retrieved: '2026-11-30', rights: OUT_OF_COPYRIGHT,
+      rightsFrom: 'assessed',
     };
 
     const STATE_OF_EXCITEMENT: Plate = {
       file: 'data/plates/vanityfair02_n7.jpg', width: 802, height: 1275,
       caption: 'Mr. Joseph in a state of excitement',
-      work: 'Vanity Fair, number 2',
-      date: '1847',
-      record: SKETCH_RECORD,
+      catalogued: `${NUMBER_TWO}, an engraved plate, captioned "Mr. Joseph `
+        + 'in a state of excitement"',
+      work: 'Vanity Fair, number 2', date: '1847',
+      holder: OSU_COPY, identifier: 'vanityfairpenpen02thac, leaf n7',
+      record: SKETCH_RECORD, source: leaf(7),
+      retrieved: '2026-11-30', rights: OUT_OF_COPYRIGHT,
+      rightsFrom: 'assessed',
     };
 
     const NEXT_MORNING: Plate = {
       file: 'data/plates/vanityfair02_n28.jpg', width: 804, height: 1277,
       caption: 'Mr Sedley the next morning',
-      work: 'Vanity Fair, number 2, page 51',
-      date: '1847',
-      record: SKETCH_RECORD,
+      catalogued: `${NUMBER_TWO}, page 51, a wood engraving in the text`,
+      work: 'Vanity Fair, number 2, page 51', date: '1847',
+      holder: OSU_COPY, identifier: 'vanityfairpenpen02thac, leaf n28',
+      record: SKETCH_RECORD, source: leaf(28),
+      retrieved: '2026-11-30', rights: OUT_OF_COPYRIGHT,
+      rightsFrom: 'assessed',
+    };
+
+The letter comes from elsewhere. In 1813 a letter was a sheet folded
+small and sealed, with no envelope, and that is what Thackeray's
+postman holds out in Thackerayana, a collection of his sketches that
+Project Gutenberg credits to Joseph Grego as compiler. The book first
+appeared in 1875; Gutenberg's edition follows a later printing, marked
+"A New Edition" and published by Chatto and Windus, which it does not
+date. The drawing itself is older than either, as Thackeray died in
+1863.
+
+    const GUTENBERG_RIGHTS = 'This eBook is for the use of anyone anywhere '
+      + 'in the United States and most other parts of the world at no cost '
+      + 'and with almost no restrictions whatsoever.';
+
+    const THE_POST_BAG: Plate = {
+      file: 'data/plates/thackerayana_i138.jpg', width: 335, height: 389,
+      caption: 'The Two-penny Post-bag',
+      catalogued: 'Thackerayana: Notes and Anecdotes, illustration '
+        + 'captioned "The Two-penny Post-bag"',
+      work: 'Thackerayana, "A New Edition" (London: Chatto & Windus)',
+      date: 'drawn before 1863, first collected 1875',
+      holder: 'Project Gutenberg, eBook #44563, produced by Melissa McDaniel '
+        + 'and the Online Distributed Proofreading Team',
+      identifier: 'eBook #44563, images/i-138.jpg',
+      record: 'https://www.gutenberg.org/ebooks/44563',
+      source: 'https://www.gutenberg.org/cache/epub/44563/images/i-138.jpg',
+      retrieved: '2026-12-10', rights: GUTENBERG_RIGHTS,
+      rightsFrom: 'quoted',
     };
 
     const SKETCHES: readonly Plate[] = [
-      ON_THE_WALK, STATE_OF_EXCITEMENT, NEXT_MORNING,
+      ON_THE_WALK, STATE_OF_EXCITEMENT, NEXT_MORNING, THE_POST_BAG,
     ];
 
     const WALK_SKETCH: Crop = {
@@ -50,9 +107,16 @@ and the drawings are cropped from them as #Fashion Plates does.
       plate: NEXT_MORNING, left: 285, top: 432, width: 240, height: 292,
     };
 
+    const POST_SKETCH: Crop = {
+      plate: THE_POST_BAG, left: 0, top: 0, width: 335, height: 389,
+    };
+
 ~example
     new Set(SKETCHES.map(s => s.file)).size === SKETCHES.length
-    [WALK_SKETCH, BOX_SKETCH, MORNING_SKETCH].every(fits)
+    [WALK_SKETCH, BOX_SKETCH, MORNING_SKETCH, POST_SKETCH].every(fits)
+    SKETCHES.every(documented)
+    THE_POST_BAG.rightsFrom === 'quoted'
+    SKETCHES.filter(s => s.rightsFrom === 'assessed').length === 3
 
 ---
 

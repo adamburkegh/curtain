@@ -49,18 +49,20 @@ Between the last two comes supper in the box. The rack punch is an
 event the player cannot control, and the notice Jos draws there is what
 arms George, whose motive is Becky's station.
 
-Conduct is played on the walk alone, from #Small Talk, two cards before
-the bell.
+Conduct is played on the walk alone, from #Small Talk: three beats of
+conversation before the bell, a card to each, and nothing said twice.
+
+    const THE_WALK: Phase = {
+      id: 'walk', name: 'The Walk',
+      readers: [MR_JOSEPH_SEDLEY], wearerPresent: true, conductLimit: 3,
+    };
 
     const VAUXHALL_PHASES: readonly Phase[] = [
       {
         id: 'gardens', name: 'The Gardens',
         readers: VAUXHALL_PARTY, wearerPresent: true, conductLimit: 0,
       },
-      {
-        id: 'walk', name: 'The Walk',
-        readers: [MR_JOSEPH_SEDLEY], wearerPresent: true, conductLimit: 2,
-      },
+      THE_WALK,
       {
         id: 'morning-after', name: 'The Morning After',
         readers: [MR_JOSEPH_SEDLEY, LIEUTENANT_OSBORNE, CAPTAIN_DOBBIN],
@@ -93,38 +95,85 @@ leaves room for conduct.
     readEvening(VAUXHALL_PHASES, IN_SHAWL)[2].length === 0
 
 The player's choices are few enough to try them all: an outfit from the
-starting deck with one frock in it, and conduct the walk allows.
+starting deck with one frock in it, and up to three cards on the walk
+in any order. Eight outfits and eighty-six conversations make 688
+plays.
+
+    function conversations(): readonly (readonly Card[])[] {
+      return [0, 1, 2, 3].flatMap(size => arrangements(SMALL_TALK, size));
+    }
 
     function vauxhallPlays(): readonly Play[] {
       return subsets(STARTING_DECK)
-        .flatMap(choice => subsets(SMALL_TALK)
+        .flatMap(choice => conversations()
           .map(conduct => sharpPlays(choice, conduct)))
         .filter(play => allowed(VAUXHALL_PHASES, play));
     }
 
 ~example
-    vauxhallPlays().length === 88
+    conversations().length === 86
+    vauxhallPlays().length === 688
     vauxhallPlays().every(play => dressed(play.outfit))
-    !allowed(VAUXHALL_PHASES, sharpPlays([SPRIGGED_MUSLIN], THREE_CARDS))
+    !allowed(VAUXHALL_PHASES, sharpPlays([SPRIGGED_MUSLIN], FOUR_CARDS))
+    !allowed(VAUXHALL_PHASES, sharpPlays([SPRIGGED_MUSLIN], TWICE))
     !allowed(VAUXHALL_PHASES, sharpPlays([INDIA_SHAWL], []))
     !allowed(VAUXHALL_PHASES, sharpPlays(STARTING_DECK, []))
 
 ##The Walk
 
+The walk is played beat by beat, and Jos's opinion before each beat is
+what he has seen of the gown and heard so far. If a beat says something
+his nerve cannot bear, he takes fright at it, walks Miss Sharp straight
+back to the box, and the rest is never said. The beat he bolts at is
+counted from nought; a walk he does not bolt from has none.
+
+    function josBefore(play: Play, beat: number): number {
+      const sofar = partway(play, THE_WALK, beat);
+      return opinion(MR_JOSEPH_SEDLEY, VAUXHALL_PHASES, sofar);
+    }
+
+    function boltsAt(play: Play): number {
+      return conductIn(THE_WALK, play).findIndex((card, beat) =>
+        frightens(MR_JOSEPH_SEDLEY, josBefore(play, beat), card));
+    }
+
+    function bolts(play: Play): boolean {
+      return boltsAt(play) >= 0;
+    }
+
+The order matters. In the plain frock a hint frightens him at once; in
+the muslin the purse frightens him first thing but not after he has
+been asked about India and heard telling his story. In the muslin and
+shawl he is enchanted before a word is said, and will take the purse
+at once.
+
+~example
+    bolts(sharpPlays([PLAIN_FROCK], [HINT]))
+    boltsAt(PURSE_FIRST) === 0
+    josBefore(PURSE_FIRST, 0) === 1.5
+    !bolts(PURSE_LAST)
+    josBefore(PURSE_LAST, 2) === 11.5
+    !bolts(sharpPlays(MUSLIN_AND_SHAWL, [GREEN_PURSE]))
+    !bolts(sharpPlays(MUSLIN_AND_SHAWL, [STUMBLE, HINT]))
+    !vauxhallPlays().filter(bolts).some(play => saysNothing(play))
+    vauxhallPlays().filter(bolts).length === 237
+
 Jos is ready to propose when his opinion reaches a set mark before the
-bell. It is a tuning number, set above what dress alone can do, so that
-the near-win has to be talked into being.
+bell, and he has not run off. It is a tuning number, set above what
+dress alone can do, so that the near-win has to be talked into being.
 
     const READY_TO_PROPOSE = 18;
 
     function readyToPropose(play: Play): boolean {
-      return opinion(MR_JOSEPH_SEDLEY, VAUXHALL_PHASES, play)
-        >= READY_TO_PROPOSE;
+      return !bolts(play)
+        && opinion(MR_JOSEPH_SEDLEY, VAUXHALL_PHASES, play)
+          >= READY_TO_PROPOSE;
     }
 
 ~example
     readyToPropose(NEAR_WIN)
     !readyToPropose(sharpPlays(MUSLIN_AND_SHAWL, [STUMBLE, HINT]))
+    !readyToPropose(PURSE_FIRST)
     vauxhallPlays().filter(saysNothing).length === 8
     !vauxhallPlays().filter(saysNothing).some(readyToPropose)
 
@@ -140,9 +189,10 @@ of it with the very play that wins him in the muslin.
 The notice Jos draws at supper is fixed, since no card the player holds
 can keep him from the punch. It is a tuning number: the larger it is,
 the more conduct can add to Jos's opinion before Vauxhall becomes
-winnable.
+winnable. At 3 a third beat on the walk would carry the evening in the
+plain frock; at 4 it does not.
 
-    const SUPPER_NOTICE = 3;
+    const SUPPER_NOTICE = 4;
 
     function josDecides(play: Play, notice: number): number {
       return influenced(
@@ -152,20 +202,21 @@ winnable.
       );
     }
 
-The evening is carried when Jos still favours the match after George
-has finished with him.
+The evening is carried when Jos stayed for the bell and still favours
+the match after George has finished with him. A Jos who ran from the
+walk needs no George; he has decided for himself.
 
     function margin(play: Play): number {
       return josDecides(play, SUPPER_NOTICE);
     }
 
     function carried(play: Play): boolean {
-      return margin(play) > 0;
+      return !bolts(play) && margin(play) > 0;
     }
 
 ~example
-    josDecides(IN_SHAWL, SUPPER_NOTICE) === -16.5
-    josDecides(NEAR_WIN, SUPPER_NOTICE) === -6.5
+    josDecides(IN_SHAWL, SUPPER_NOTICE) === -25.5
+    josDecides(NEAR_WIN, SUPPER_NOTICE) === -15.5
 
 It is the supper that loses it. Had Jos drawn no notice, the muslin and
 shawl would have won him without a word.
@@ -184,18 +235,19 @@ the evening would be hopeless rather than lost.
     vauxhallPlays().every(play => !carried(play))
     vauxhallPlays().some(readyToPropose)
 
-Two plays lose by least: either frock, worn with nothing else, and good
-listening. The muslin pleases Jos and the plain frock placates George,
-and it comes to the same. Neither brings Jos to the point of proposing,
-so the player who comes nearest on the Morning After is not the one who
-came nearest on the walk.
+Of the walks Jos stays for, six lose by least, and they are one play in
+six orders: the plain frock with nothing else, and all three feigned
+cards. The plain frock placates George. The muslin, played the same way,
+pleases Jos more and George less, and loses by more. None brings Jos to
+the point of proposing, so the player who comes nearest on the Morning
+After is not the one who came nearest on the walk.
 
 ~example
-    Math.max(...vauxhallPlays().map(margin)) === -0.5
-    vauxhallPlays().filter(play => margin(play) === -0.5).length === 2
+    Math.max(...vauxhallPlays().filter(p => !bolts(p)).map(margin)) === -0.5
+    vauxhallPlays().filter(p => !bolts(p) && margin(p) === -0.5).length === 6
     margin(CLOSEST) === -0.5
-    margin(CLOSEST_PLAIN) === -0.5
-    ![CLOSEST, CLOSEST_PLAIN].some(readyToPropose)
+    margin(sharpPlays([SPRIGGED_MUSLIN], ALL_FEIGNED)) === -1.5
+    !readyToPropose(CLOSEST)
 
 ##The Manager Remarks
 
@@ -225,7 +277,13 @@ Named plays for the claims above.
 
     const GOOD_LISTENING: readonly Card[] = [ASK_ABOUT_INDIA, HEAR_IT_AGAIN];
 
-    const THREE_CARDS: readonly Card[] = [ASK_ABOUT_INDIA, STUMBLE, HINT];
+    const ALL_FEIGNED: readonly Card[] = [
+      ASK_ABOUT_INDIA, HEAR_IT_AGAIN, STUMBLE,
+    ];
+
+    const FOUR_CARDS: readonly Card[] = [...ALL_FEIGNED, HINT];
+
+    const TWICE: readonly Card[] = [STUMBLE, STUMBLE];
 
     const PLAIN_WITH_EVERYTHING: readonly Garment[] = [
       PLAIN_FROCK, INDIA_SHAWL, WHITE_CORNELIAN,
@@ -235,9 +293,15 @@ Named plays for the claims above.
 
     const NEAR_WIN: Play = sharpPlays(MUSLIN_AND_SHAWL, GOOD_LISTENING);
 
-    const CLOSEST: Play = sharpPlays([SPRIGGED_MUSLIN], GOOD_LISTENING);
+    const CLOSEST: Play = sharpPlays([PLAIN_FROCK], ALL_FEIGNED);
 
-    const CLOSEST_PLAIN: Play = sharpPlays([PLAIN_FROCK], GOOD_LISTENING);
+    const PURSE_FIRST: Play = sharpPlays(
+      [SPRIGGED_MUSLIN], [GREEN_PURSE, ...GOOD_LISTENING],
+    );
+
+    const PURSE_LAST: Play = sharpPlays(
+      [SPRIGGED_MUSLIN], [...GOOD_LISTENING, GREEN_PURSE],
+    );
 
     function saysNothing(play: Play): boolean {
       return play.conduct.walk.length === 0;
