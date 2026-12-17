@@ -23,6 +23,7 @@ are read the same way; a garment also has a cost.
       readonly signs: readonly Sign[];
       readonly flavour: string;
       readonly permanent?: boolean;
+      readonly entry?: string;
     }
 
     type GarmentKind = 'frock' | 'wrap' | 'ornament' | 'station';
@@ -45,7 +46,9 @@ are read the same way; a garment also has a cost.
     }
 
 The cost of a garment is in guineas, owed to a tradesman unless the
-card was a gift. The flavour is the text a player sees on the card.
+card was a gift. The flavour is the text a player sees on the card. A
+card may name an encyclopedia entry, by its module's address, where its
+words are written out as prose.
 
 ##Reading A Card
 

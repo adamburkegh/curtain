@@ -1,0 +1,118 @@
+#Thackerypedia
+
+_Being an encyclopedia of the Fair, in which every card has its entry,
+and the words a player reads are written as prose and not as strings._
+
+This is a spike. It is built on the surface notlob has today, to find
+out bottom up what notlob would need before prose could be data: claims
+about prose, prose made available to code through its imports, and a
+way to tell a value from commentary on it. What it runs into is
+recorded at the end.
+
+An entry is a module under thackerypedia/. The prose before its first
+heading is commentary, for whoever reads the source: where the thing
+comes from in the novel, and why it is as it is. Each heading names a
+facet, and the paragraphs under it are that facet's text as the player
+reads it. Flavour is the line on the card, and Gloss says what it meant
+in 1813 in modern terms. A reader's name heads what that reader makes
+of it, and Taking Fright what a reader does who runs from it.
+
+The first entries are the #Small Talk cards: #Thackerypedia India,
+#Thackerypedia Story, #Thackerypedia Stumble, #Thackerypedia Hint and
+#Thackerypedia Purse.
+
+##Reading The Entries
+
+The build hook reads the entries from notlob's graph and writes them
+into the page in place of a marker. Until then there are none.
+
+    type Facets = Readonly<Record<string, readonly string[]>>;
+
+    type Entries = Readonly<Record<string, Facets>>;
+
+    const ENTRIES_SOURCE: string = '__THACKERYPEDIA__';
+
+    function readEntries(source: string): Entries {
+      return source.startsWith('{') ? JSON.parse(source) : {};
+    }
+
+    const ENTRIES: Entries = readEntries(ENTRIES_SOURCE);
+
+A facet's paragraphs are told as one passage. An entry or facet that is
+not there tells nothing, so the caller can fall back on the old string.
+
+    function told(
+      entry: string | undefined, facet: string,
+    ): string | undefined {
+      if (entry === undefined) return undefined;
+      return ENTRIES[entry]?.[facet]?.join(' ');
+    }
+
+~example
+    Object.keys(readEntries('__THACKERYPEDIA__')).length === 0
+    readEntries('{"e":{"Gloss":["A lady."]}}')['e']['Gloss'][0] === 'A lady.'
+    told(undefined, 'Gloss') === undefined
+
+While claims run, no entry is known at all: the text lives in prose,
+and claims are made of code. This claim records the gap rather than
+hides it.
+
+~example
+    told('thackerypedia/purse', 'Gloss') === undefined
+
+##What The Spike Found
+
+Prose-only modules work today. An entry has a title and headings and no
+code; notlob checks every citation of it, assembles it to nothing, and
+reports it in a test run as nought claims passed, which is noise. The
+graph gives each facet a stable address, the entry's with the heading
+after a hash, and each paragraph under it one more, which is all a hook
+needs. That address cannot be written in prose here: a hash before a
+capital inside a word does not parse.
+
+There is one level of heading, so a facet has to be a heading and an
+entry has to be a module. A module's address takes a directory for each
+word of its title, so entries want one-word titles. A heading in
+another module cannot be cited, so a card can cite its entry but not the
+entry's Gloss.
+
+The link from code to prose is a string. A card's entry and the facet
+names asked for, Gloss or Mr Joseph Sedley, are strings that notlob
+does not check, and a misspelt one falls back on the old text without a
+word. This is the gap that importing prose as data would close: listing
+an entry could bring its facets into scope as values, checked as names
+are.
+
+Claims cannot see prose. The entries exist only once the hook has run,
+so the claims that matter most for text, that every card has a gloss
+and every fright a line, cannot move here, and the old strings stay. The
+claim in ##Reading The Entries records the gap. The hook's own checks,
+that every entry has its facets and that no notlob markup reaches the
+player, are claims about prose in exile: they run at build rather than
+test, are not literate, and are not reported as claims.
+
+When the hook fails, notlob warns and carries on, so an encyclopedia
+with a fault still builds. The manifest does not carry the graph, so the
+hook runs notlob graph itself, and the project is read twice.
+
+Telling a value from commentary is a convention, kept by position:
+prose before the first heading is commentary, and prose under a heading
+is the value. A value cannot carry a note of its own. A value is also
+notlob prose, so a citation in it would be checked by notlob and then
+printed to the player as a hash and a name; the hook refuses markup for
+that reason. The source's line breaks come through the graph as written,
+and the hook joins them, which would not do for verse.
+
+The entries reach the code by rewriting it: the hook replaces a marker
+in the transpiled script with the entries, as it replaces the plates'
+paths. There is no other way for a hook to give code a value.
+
+---
+
+#References
+    #Small Talk
+    #Thackerypedia India
+    #Thackerypedia Story
+    #Thackerypedia Stumble
+    #Thackerypedia Hint
+    #Thackerypedia Purse

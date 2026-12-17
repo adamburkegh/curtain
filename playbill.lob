@@ -139,6 +139,31 @@ Putting on one frock takes off the other.
 
 ##The Lines
 
+A card's words come from its entry in the #Thackerypedia where there is
+one, and otherwise from the strings in code. In the page the entries are
+there; while claims run they are not, so the claims below still check
+the strings.
+
+    function flavourOf(card: Card): string {
+      return told(card.entry, 'Flavour') ?? card.flavour;
+    }
+
+    function glossOf(card: Card): string {
+      return told(card.entry, 'Gloss') ?? GLOSSES[card.id];
+    }
+
+    function reactionOf(reader: Reader, card: Card): string | undefined {
+      return told(card.entry, reader.name) ?? reaction(reader, card);
+    }
+
+    function frightOf(card: Card): string {
+      return told(card.entry, 'Taking Fright') ?? FRIGHTS[card.id];
+    }
+
+~example
+    flavourOf(GREEN_PURSE) === GREEN_PURSE.flavour
+    glossOf(HINT) === GLOSSES['hint']
+
 A reader's mood is followed by what they made of the cards, so that the
 player can see why.
 
@@ -147,7 +172,7 @@ player can see why.
       numbers: boolean,
     ): string {
       const reactions = cards
-        .map(card => reaction(reader, card))
+        .map(card => reactionOf(reader, card))
         .filter(line => line !== undefined);
       const unmoved = reactions.length === 0 && UNMOVED[reader.id];
       return [
@@ -179,10 +204,10 @@ instead, and nothing after it is heard.
       const fled = boltsAt(play);
       const heard = fled < 0 ? table.conduct : table.conduct.slice(0, fled + 1);
       return heard.map((card, beat) => {
-        if (beat === fled) return FRIGHTS[card.id];
+        if (beat === fled) return frightOf(card);
         const after = josBefore(play, beat + 1);
         const sums = table.numbers ? ` (${after})` : '';
-        const line = reaction(MR_JOSEPH_SEDLEY, card);
+        const line = reactionOf(MR_JOSEPH_SEDLEY, card);
         return `${line} He is ${mood(after)}.${sums}`;
       });
     }
@@ -431,8 +456,8 @@ readers. A sketch is announced by its caption.
         if (crop) button.append(drawnCrop(crop));
         button.append(
           newElement('strong', 'name', card.name),
-          newElement('em', 'flavour', card.flavour),
-          newElement('span', 'gloss', GLOSSES[card.id]),
+          newElement('em', 'flavour', flavourOf(card)),
+          newElement('span', 'gloss', glossOf(card)),
         );
         hand.append(button);
       }
@@ -649,3 +674,4 @@ beat at a time.
     #Fashion Plates
     #Pencil Sketches
     #Colophon
+    #Thackerypedia

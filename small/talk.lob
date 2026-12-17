@@ -23,11 +23,17 @@ The first three are feigned, and say so by a sign that only a reader of
 people will catch. The hint and the purse are not: she does want a
 home, and she did make the purse for him.
 
+Each card's words are also written out in its encyclopedia entry:
+#Thackerypedia India, #Thackerypedia Story, #Thackerypedia Stumble,
+#Thackerypedia Hint and #Thackerypedia Purse. The flavour strings stay
+here too while the encyclopedia is a spike.
+
     const ASK_ABOUT_INDIA: Card = {
       id: 'ask-about-india',
       name: 'Long to see India',
       signs: ['india', 'attentive', 'feigned'],
       flavour: 'The fifth question about elephants, and asked like the first.',
+      entry: 'thackerypedia/india',
     };
 
     const HEAR_IT_AGAIN: Card = {
@@ -35,6 +41,7 @@ home, and she did make the purse for him.
       name: 'Hear the story again',
       signs: ['attentive', 'flattering', 'feigned'],
       flavour: 'It has been told six times. It improves, if one listens hard.',
+      entry: 'thackerypedia/story',
     };
 
     const STUMBLE: Card = {
@@ -42,6 +49,7 @@ home, and she did make the purse for him.
       name: 'Stumble, with a little shriek',
       signs: ['tender', 'feigned'],
       flavour: 'Somebody trod on a foot. It may even have been an accident.',
+      entry: 'thackerypedia/stumble',
     };
 
     const HINT: Card = {
@@ -49,6 +57,7 @@ home, and she did make the purse for him.
       name: 'Sigh for a home of one\'s own',
       signs: ['tender', 'forward'],
       flavour: 'Mamma would have managed it in ten minutes.',
+      entry: 'thackerypedia/hint',
     };
 
     const GREEN_PURSE: Card = {
@@ -56,6 +65,7 @@ home, and she did make the purse for him.
       name: 'Give him the green silk purse',
       signs: ['tender', 'flattering', 'bold'],
       flavour: 'For any one who wants a purse, she said. He held the silk.',
+      entry: 'thackerypedia/purse',
     };
 
     const SMALL_TALK: readonly Card[] = [
@@ -66,8 +76,14 @@ home, and she did make the purse for him.
     SMALL_TALK.length === 5
     SMALL_TALK.every(c => c.flavour.length > 0)
     new Set(SMALL_TALK.map(c => c.id)).size === SMALL_TALK.length
+    SMALL_TALK.every(c => c.entry?.startsWith('thackerypedia/'))
 
 ---
 
 #References
     #Society
+    #Thackerypedia India
+    #Thackerypedia Story
+    #Thackerypedia Stumble
+    #Thackerypedia Hint
+    #Thackerypedia Purse

@@ -101,7 +101,7 @@ are printed in quotation marks.
     rightsField(ON_THE_WALK).label === 'Rights, in our assessment'
     changesField(true, false).text.endsWith('file. It is cropped on screen.')
     changesField(true, true).text.includes('shown whole, and cropped')
-    ABOUT.join(' ').includes('None was made or altered by AI')
+    ABOUT.join(' ').includes('None were made or altered by AI')
     TEXT_SOURCE.join(' ').includes('1878')
     TEXT_RECORD.endsWith('vanityfair0001will')
 
