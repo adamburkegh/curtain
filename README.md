@@ -8,7 +8,7 @@ _Vanity Fair_.
 Curtain is written in [notlob](https://github.com/adamburkegh/notlob), a 
 literate programming language for humans and machines.
 
-Literate programs are structured to to explain themselves, and the best place 
+Literate programs are structured to to explain themselves. The best place 
 for more detail is [curtain.lob](curtain.lob).
 
 ![White plate with green embroidere shawl, see fashion/plates.lob for provenance](data/plates/rbc0450.jpg)
