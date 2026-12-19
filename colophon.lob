@@ -10,6 +10,12 @@ lays each record out for a reader. Its readers may well be humanities
 scholars, so it says plainly what was written with an AI model and what
 was not touched by one.
 
+The game carries a version, major and minor, kept here so that the
+About page and the folder it is published under on the web say the same
+thing. It stays below 1 while the game is only its tutorial.
+
+    const VERSION = '0.1';
+
     const ABOUT: readonly string[] = [
       'Vauxhall Gardens is the first evening of Curtain, a card game about '
         + 'dressing for Regency society, after William Makepeace '
@@ -29,6 +35,7 @@ was not touched by one.
       'The rules are a small program, written so that it reads as an '
         + 'argument and tested so that its claims hold, among them that the '
         + 'evening cannot be won.',
+      `This is version ${VERSION}.`,
     ];
 
     const PROVENANCE_INTRO: readonly string[] = [
@@ -104,6 +111,8 @@ are printed in quotation marks.
     ABOUT.join(' ').includes('None were made or altered by AI')
     TEXT_SOURCE.join(' ').includes('1878')
     TEXT_RECORD.endsWith('vanityfair0001will')
+    /^\d+\.\d+$/.test(VERSION)
+    ABOUT.at(-1) === `This is version ${VERSION}.`
 
 ---
 
