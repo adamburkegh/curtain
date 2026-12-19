@@ -11,3 +11,5 @@ literate programming language for humans and machines.
 Literate programs are structured to to explain themselves, and the best place 
 for more detail is [curtain.lob](curtain.lob).
 
+![White plate with green embroidere shawl, see fashion/plates.lob for provenance](data/plates/rbc0450.jpg)
+
