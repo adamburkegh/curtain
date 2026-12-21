@@ -1,0 +1,292 @@
+#Les Murray Paddock
+
+_In which nobody is watching, and the clothes answer only to the
+weather._
+
+The second setting, and almost a joke. It is after Les Murray's poem
+The Dream of Wearing Shorts Forever, and it turns the first evening
+inside out. At #Vauxhall Gardens every garment is read by everyone,
+and the lesson is that the reader who matters may not be the one you
+dressed for. In the paddock there is nobody at all.
+
+The paddock quotes the poem. Publication details are under ##The Poem.
+
+##The Wardrobe
+
+Shorts are the poem's whole idea, and the pocketknife, fishing line and
+matches are in its wish. Sweater is Murray's word, so it is the card's.
+The sneakers are not in the poem but were Murray's own. The suit
+trousers are the one thing brought from town.
+
+Kinds name what a thing is for. Kit is carried, not worn, so a player
+holding only the matches is wearing nothing.
+
+    const SHORTS: Garment = {
+      id: 'shorts', name: 'Shorts', signs: ['bush'], kind: 'legs',
+      cost: 0, flavour: 'Land-Rovering bush-environmental tat.',
+    };
+
+    const SUIT_TROUSERS: Garment = {
+      id: 'suit-trousers', name: 'Suit trousers', signs: ['town'],
+      kind: 'legs', cost: 0,
+      flavour: 'Brought from town.',
+    };
+
+    const OLD_SNEAKERS: Garment = {
+      id: 'old-sneakers', name: 'Old sneakers', signs: ['bush'],
+      kind: 'feet', cost: 0,
+      flavour: 'Broken in years ago, and broken since.',
+    };
+
+    const FARM_SHIRT: Garment = {
+      id: 'farm-shirt', name: 'Farm shirt', signs: ['bush'], kind: 'top',
+      cost: 0, flavour: 'Faded to the colour of the paddock.',
+    };
+
+    const SWEATER: Garment = {
+      id: 'sweater', name: 'Sweater', signs: ['bush'], kind: 'top',
+      cost: 0, flavour: 'Light and green.',
+    };
+
+    const HAT: Garment = {
+      id: 'hat', name: 'Hat', signs: ['bush'], kind: 'hat',
+      cost: 0, flavour: 'The brim is the point.',
+    };
+
+    const POCKETKNIFE: Garment = {
+      id: 'pocketknife', name: 'Pocketknife', signs: ['bush'], kind: 'kit',
+      cost: 0, flavour: 'Folds like a parrot\'s wing.',
+    };
+
+    const FISHING_LINE: Garment = {
+      id: 'fishing-line', name: 'Fishing line', signs: ['bush'],
+      kind: 'kit', cost: 0, flavour: 'Wound on a cork.',
+    };
+
+    const MATCHES: Garment = {
+      id: 'matches', name: 'Matches', signs: ['bush'], kind: 'kit',
+      cost: 0, flavour: 'In a tin.',
+    };
+
+    const PADDOCK_WARDROBE: readonly Garment[] = [
+      SHORTS, SUIT_TROUSERS, OLD_SNEAKERS, FARM_SHIRT, SWEATER, HAT,
+      POCKETKNIFE, FISHING_LINE, MATCHES,
+    ];
+
+~example
+    PADDOCK_WARDROBE.length === 9
+    PADDOCK_WARDROBE.filter(g => g.kind === 'kit').length === 3
+    PADDOCK_WARDROBE.every(g => g.flavour.length > 0)
+    new Set(PADDOCK_WARDROBE.map(g => g.id)).size === PADDOCK_WARDROBE.length
+    owed(PADDOCK_WARDROBE) === 0
+
+##Nobody There
+
+There is no dress code, and nothing to say. The paddock is one phase
+with no readers in it, so every outfit, nakedness included, is allowed,
+and every outfit is read by nobody.
+
+    const NO_DRESS_CODE: DressCode = () => true;
+
+    const THE_PADDOCK: Phase = {
+      id: 'paddock', name: 'The Paddock',
+      readers: [], wearerPresent: true, conductLimit: 0,
+    };
+
+    function paddockPlays(): readonly Play[] {
+      return subsets(PADDOCK_WARDROBE)
+        .map(outfit => ({ outfit, conduct: {} }))
+        .filter(play => allowed(NO_DRESS_CODE, [THE_PADDOCK], play));
+    }
+
+~example
+    paddockPlays().length === 512
+    paddockPlays().every(p => readEvening([THE_PADDOCK], p)[0].length === 0)
+
+##What The Day Says
+
+Nearly everything wins. Any outfit with clothes in it, and no suit
+trousers, goes to camp out along the river bends for good. The lines
+accumulate: the trousers are a bit much, the sweater is for winter, and
+going without a hat burns. Nakedness is the exception. It has its own
+line, from the poem, and replaces every other line but the sunburn,
+which it earns twice over.
+
+The day begins with the paddock and nobody in it.
+
+    const PADDOCK_ARRIVAL: readonly string[] = [
+      'A paddock by the river, in a warm climate. Nobody is coming, and '
+        + 'nobody will see.',
+    ];
+
+The poem's phrases sit inside its sentences, and lifted out alone they
+read as fragments. So each line gives its phrase a sentence to sit in,
+and the day opens by saying what the player went out in, so that every
+line after it has something to answer to.
+
+Each card is named in a sentence as it would be said, with its article
+where it takes one. The wardrobe is listed in its own order, not the
+order the cards were picked.
+
+    const SAID_AS: Readonly<Record<string, string>> = {
+      'shorts': 'shorts', 'suit-trousers': 'suit trousers',
+      'old-sneakers': 'old sneakers', 'farm-shirt': 'a farm shirt',
+      'sweater': 'a sweater', 'hat': 'a hat',
+      'pocketknife': 'a pocketknife', 'fishing-line': 'fishing line',
+      'matches': 'matches',
+    };
+
+    function listed(garments: readonly Garment[]): string {
+      const said = garments.map(g => SAID_AS[g.id]);
+      if (said.length < 2) return said.join('');
+      const last = said[said.length - 1];
+      return `${said.slice(0, -1).join(', ')} and ${last}`;
+    }
+
+    function goingOut(outfit: readonly Garment[]): string {
+      const chosen = PADDOCK_WARDROBE.filter(g => outfit.includes(g));
+      const worn = chosen.filter(g => g.kind !== 'kit');
+      const kit = chosen.filter(g => g.kind === 'kit');
+      const dressed = worn.length > 0
+        ? `You go out in ${listed(worn)}`
+        : 'You go out with nothing on';
+      const carrying = kit.length > 0 ? `, carrying ${listed(kit)}` : '';
+      return `${dressed}${carrying}.`;
+    }
+
+~example
+    PADDOCK_WARDROBE.every(g => SAID_AS[g.id] !== undefined)
+    goingOut([HAT, SHORTS]) === 'You go out in shorts and a hat.'
+    goingOut([MATCHES]) === 'You go out with nothing on, carrying matches.'
+    goingOut(DRESSED_FOR_TOWN).includes('suit trousers, a sweater and a hat')
+
+Then the day answers what was worn.
+
+    const FOR_GOOD = 'Nothing calls you back to town. You could go on like '
+      + 'this. Camping out along the river bends for good.';
+
+    const UNDRESSED = 'You are relaxed as exam time, artless and equal as '
+      + 'the corsetry of a hussar regiment.';
+
+    const TOO_MUCH = 'You sit in the bush in your suit trousers. It is '
+      + 'hot. They are a bit much.';
+
+    const WINTER = 'You won\'t need the sweater until winter soaks the '
+      + 'grass.';
+
+    const SUNBURNT = 'Without a hat, you get sunburnt.';
+
+    function clothed(outfit: readonly Garment[]): boolean {
+      return outfit.some(g => g.kind !== 'kit');
+    }
+
+    function forGood(outfit: readonly Garment[]): boolean {
+      return clothed(outfit) && !outfit.includes(SUIT_TROUSERS);
+    }
+
+    function paddockLines(outfit: readonly Garment[]): readonly string[] {
+      const burnt = outfit.includes(HAT) ? [] : [SUNBURNT];
+      if (!clothed(outfit)) return [UNDRESSED, ...burnt];
+      return [
+        ...(outfit.includes(SUIT_TROUSERS) ? [TOO_MUCH] : []),
+        ...(outfit.includes(SWEATER) ? [WINTER] : []),
+        ...burnt,
+        ...(forGood(outfit) ? [FOR_GOOD] : []),
+      ];
+    }
+
+    function paddockDay(outfit: readonly Garment[]): readonly string[] {
+      return [goingOut(outfit), ...paddockLines(outfit)];
+    }
+
+Of the 512 outfits, 256 leave the trousers behind, and of those only the
+eight that are kit alone are naked.
+
+~example
+    paddockPlays().filter(p => forGood(p.outfit)).length === 248
+    paddockPlays().every(p => paddockLines(p.outfit).length > 0)
+    sameLines(paddockLines([]), [UNDRESSED, SUNBURNT])
+    sameLines(paddockLines(ONLY_KIT), [UNDRESSED, SUNBURNT])
+    sameLines(paddockLines([SHORTS, HAT]), [FOR_GOOD])
+    sameLines(paddockLines([SHORTS]), [SUNBURNT, FOR_GOOD])
+    sameLines(paddockLines(DRESSED_FOR_TOWN), [TOO_MUCH, WINTER])
+    sameLines(paddockLines([SUIT_TROUSERS]), [TOO_MUCH, SUNBURNT])
+    sameLines(paddockLines([SWEATER, HAT]), [WINTER, FOR_GOOD])
+    paddockDay([SHORTS])[0] === goingOut([SHORTS])
+
+##The Poem
+
+The poem's publication history is AustLit's. It first appeared in The
+Adelaide Review in 1984, and was collected in Murray's Selected Poems
+two years later.
+
+    const POEM_SOURCE: readonly string[] = [
+      'The quoted lines are from Les Murray\'s poem The Dream of Wearing '
+        + 'Shorts Forever, first published in The Adelaide Review, no. 8, '
+        + 'November 1984, page 11, and collected in his Selected Poems '
+        + '(Manchester: Carcanet, 1986), pages 128–130.',
+    ];
+
+    const POEM_RECORD = 'https://www.austlit.edu.au/austlit/page/C14104';
+
+~example
+    POEM_SOURCE.join(' ').includes('Carcanet, 1986')
+    POEM_RECORD.endsWith('C14104')
+
+##The Picture
+
+The paddock's picture is H. J. Johnstone's Evening shadows, backwater of
+the Murray, South Australia, painted in 1880 and held by the Art Gallery
+of South Australia. The Murray of the title is the river, not the poet,
+which the paddock is happy to let pass. The photograph is the Google Art
+Project's, as Wikimedia Commons holds it. The file is Wikimedia's own
+rendering 960 pixels wide, taken unchanged; the original is too large to
+embed in the page. The gallery's work ID names it in data/plates.
+
+Commons gives the accession number as 0.1 and the canvas as 120.6 by
+184.1 millimetres. Both look like faults in the data it was given, so
+the record uses the work ID and says nothing of size.
+
+    const COMMONS_FILE = 'H_J._Johnstone_-_Evening_shadows%2C_backwater_'
+      + 'of_the_Murray%2C_South_Australia_-_Google_Art_Project.jpg';
+
+    const EVENING_SHADOWS: Plate = {
+      file: 'data/plates/agsa24326.jpg', width: 960, height: 642,
+      caption: 'A backwater of the Murray at evening',
+      catalogued: 'Evening shadows, backwater of the Murray, South '
+        + 'Australia',
+      work: 'H. J. Johnstone, oil on canvas', date: '1880',
+      holder: 'Art Gallery of South Australia, Adelaide',
+      identifier: 'Work ID 24326; Google Arts & Culture rAGSxWZnFs8HnQ',
+      record: `https://commons.wikimedia.org/wiki/File:${COMMONS_FILE}`,
+      source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/'
+        + `${COMMONS_FILE}/960px-${COMMONS_FILE}`,
+      retrieved: '2026-12-21',
+      rights: 'This is a faithful photographic reproduction of a '
+        + 'two-dimensional, public domain work of art.',
+      rightsFrom: 'quoted',
+    };
+
+~example
+    documented(EVENING_SHADOWS)
+    EVENING_SHADOWS.source.endsWith(`960px-${COMMONS_FILE}`)
+    EVENING_SHADOWS.width / EVENING_SHADOWS.height > 1
+
+---
+
+#Appendix Fixtures
+
+    function sameLines(
+      lines: readonly string[], expected: readonly string[],
+    ): boolean {
+      return lines.join('\n') === expected.join('\n');
+    }
+
+    const ONLY_KIT: readonly Garment[] = [POCKETKNIFE, FISHING_LINE, MATCHES];
+
+    const DRESSED_FOR_TOWN: readonly Garment[] = [SUIT_TROUSERS, SWEATER, HAT];
+
+#References
+    #Society
+    #Vauxhall Gardens
+    #Fashion Plates

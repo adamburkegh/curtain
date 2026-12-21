@@ -13,7 +13,10 @@ vocabulary can come once the first few sets have shown what is
 needed.
 
 A card is a garment or a piece of conduct. Both carry signs and both
-are read the same way; a garment also has a cost.
+are read the same way; a garment also has a cost, and a kind. Kinds
+are plain strings too, named by each wardrobe: a frock at Vauxhall, a
+hat in the paddock. The engine reads no kind itself; a setting's dress
+code does.
 
     type Sign = string;
 
@@ -26,7 +29,7 @@ are read the same way; a garment also has a cost.
       readonly entry?: string;
     }
 
-    type GarmentKind = 'frock' | 'wrap' | 'ornament' | 'station';
+    type GarmentKind = string;
 
     interface Garment extends Card {
       readonly kind: GarmentKind;
@@ -181,36 +184,35 @@ for a phase, keyed by the phase's id.
       return play.conduct[phase.id] ?? [];
     }
 
-An outfit has exactly one frock. Conduct in a phase is a conversation,
-and nothing in it is said twice. A play is allowed when the wearer is
-dressed, and no phase has more conduct than its limit or any card in
-it twice.
+What counts as dressed is the setting's business, so each brings a
+dress code: Vauxhall asks for exactly one frock, and the paddock asks
+for nothing at all. Conduct in a phase is a conversation, and nothing in
+it is said twice. A play is allowed when the outfit meets the dress
+code, and no phase has more conduct than its limit or any card in it
+twice.
 
-    function dressed(outfit: readonly Garment[]): boolean {
-      return outfit.filter(g => g.kind === 'frock').length === 1;
-    }
+    type DressCode = (outfit: readonly Garment[]) => boolean;
 
     function distinct(cards: readonly Card[]): boolean {
       return new Set(cards.map(card => card.id)).size === cards.length;
     }
 
-    function allowed(phases: readonly Phase[], play: Play): boolean {
-      return dressed(play.outfit) && phases.every(phase => {
+    function allowed(
+      code: DressCode, phases: readonly Phase[], play: Play,
+    ): boolean {
+      return code(play.outfit) && phases.every(phase => {
         const said = conductIn(phase, play);
         return said.length <= phase.conductLimit && distinct(said);
       });
     }
 
 ~example
-    dressed([MODEST_FROCK])
-    dressed([MODEST_FROCK, LOUD_SASH, STATION])
-    !dressed([LOUD_SASH, STATION])
-    !dressed([MODEST_FROCK, MODEST_FROCK])
     distinct([PLEASANTRY, BOLD_REMARK]) && !distinct([PLEASANTRY, PLEASANTRY])
-    allowed([PARLOUR], { ...CHATTING, outfit: [MODEST_FROCK] })
-    !allowed([PARLOUR], CHATTING)
-    !allowed([OFFSTAGE], { ...IN_FROCK, conduct: { offstage: [PLEASANTRY] } })
-    allowed([PARLOUR, OFFSTAGE], IN_FROCK)
+    allowed(SOME_FROCK, [PARLOUR], { ...CHATTING, outfit: [MODEST_FROCK] })
+    !allowed(SOME_FROCK, [PARLOUR], CHATTING)
+    allowed(ANYTHING, [PARLOUR], CHATTING)
+    !allowed(ANYTHING, [OFFSTAGE], SPEAKS_OFFSTAGE)
+    allowed(SOME_FROCK, [PARLOUR, OFFSTAGE], IN_FROCK)
 
 Society remembers phase by phase, so a reader met again has already
 seen the gown. A phase is read with the memory from before it. One the
@@ -416,7 +418,16 @@ does.
       wearerPresent: false, conductLimit: 0,
     };
 
+    const SOME_FROCK: DressCode =
+      outfit => outfit.some(g => g.kind === 'frock');
+
+    const ANYTHING: DressCode = () => true;
+
     const IN_FROCK: Play = { outfit: [MODEST_FROCK], conduct: {} };
+
+    const SPEAKS_OFFSTAGE: Play = {
+      ...IN_FROCK, conduct: { offstage: [PLEASANTRY] },
+    };
 
     const CHATTING: Play = { outfit: [], conduct: { parlour: [PLEASANTRY] } };
 

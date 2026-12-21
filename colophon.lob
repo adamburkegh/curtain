@@ -4,8 +4,9 @@ _In which the Manager, mindful of scholars, accounts for every picture
 in the house._
 
 What the player reads on the About and Provenance pages. The pictures'
-records are kept with the pictures, in #Fashion Plates and
-#Pencil Sketches; this module says what the game is, who made what, and
+records are kept with the pictures, in #Fashion Plates,
+#Pencil Sketches and #Les Murray Paddock; this module says what the game
+is, who made what, and
 lays each record out for a reader. Its readers may well be humanities
 scholars, so it says plainly what was written with an AI model and what
 was not touched by one.
@@ -21,13 +22,17 @@ thing. It stays below 1 while the game is only its tutorial.
         + 'dressing for Regency society, after William Makepeace '
         + 'Thackeray\'s Vanity Fair (1847–48). It is a tutorial, and it '
         + 'cannot be won. That is the lesson.',
+      'Les Murray\'s Paddock draws from the poem The '
+        + 'Dream of Wearing Shorts Forever. Nobody is there to see what you '
+        + 'wear. A few of its phrases are Murray\'s, quoted.',
       'The words were written for this game. They were drafted by Claude, '
         + 'an AI model made by Anthropic, at the direction of the game\'s '
         + 'author, and checked against the text of the novel. The story is '
         + 'Thackeray\'s, and so are a few phrases, such as "that fatal '
         + 'supper". The Manager of the Performance, who narrates, is his '
         + 'invention, borrowed.',
-      'Pictures are period prints from public archives. None were made '
+      'Pictures are period prints, and one painting, from public '
+        + 'collections. None were made '
         + 'or altered by AI. The files are shown as the archives supplied '
         + 'them. Where a card shows part of a plate, the cropping is done on '
         + 'screen and the file is unchanged. Where each picture came from, '
@@ -119,3 +124,4 @@ are printed in quotation marks.
 #References
     #Fashion Plates
     #Pencil Sketches
+    #Les Murray Paddock

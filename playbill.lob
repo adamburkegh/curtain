@@ -3,13 +3,14 @@
 _In which the evening is put before the public, with pictures, and the
 Manager takes the money at the door._
 
-The first view, for playing #Vauxhall Gardens by hand. The words are
-mostly from #Vauxhall Narration and the pictures from #Fashion Plates.
-What the page says is worked out by functions that can be tested, and
-the drawing only puts those words on the screen.
+The first view, for playing #Vauxhall Gardens and #Les Murray Paddock
+by hand. The words are mostly from #Vauxhall Narration and the pictures
+from #Fashion Plates. What the page says is worked out by functions that
+can be tested, and the drawing only puts those words on the screen.
 
-The player dresses #Miss Sharp from her #Evening Dress, then gives her
-#Small Talk to make on the walk with #Mr Joseph Sedley.
+At Vauxhall the player dresses #Miss Sharp from her #Evening Dress,
+then gives her #Small Talk to make on the walk with #Mr Joseph Sedley.
+In the paddock the player dresses, and that is all.
 
 ##Moods
 
@@ -53,14 +54,18 @@ less reads differently.
 
 ##The Table
 
-The table is where the player has got to: dressing for the gardens,
-choosing what to do on the walk, or past choosing. It also says which
-page is open, the game or one of the pages about it, so that a player
-can read those and come back to the evening where it was left.
+The table is where the player has got to: which setting, if one has
+been chosen yet; dressing, choosing what to do on the walk, or past
+choosing. It also says which page is open, the game or one of the pages
+about it, so that a player can read those and come back to the game
+where it was left.
 
     type Page = 'game' | 'about' | 'provenance';
 
+    type Setting = 'vauxhall' | 'paddock';
+
     interface Table {
+      readonly setting: Setting | null;
       readonly phase: number;
       readonly outfit: readonly Garment[];
       readonly conduct: readonly Card[];
@@ -69,8 +74,33 @@ can read those and come back to the evening where it was left.
     }
 
     const OPENING: Table = {
-      phase: 0, outfit: [], conduct: [], numbers: false, page: 'game',
+      setting: null, phase: 0, outfit: [], conduct: [], numbers: false,
+      page: 'game',
     };
+
+Each setting is offered by its name, a line about it, and the picture it
+opens with.
+
+    interface Venue {
+      readonly setting: Setting;
+      readonly name: string;
+      readonly blurb: string;
+      readonly opening: Plate;
+    }
+
+    const VENUES: readonly Venue[] = [
+      {
+        setting: 'vauxhall', name: 'Vauxhall Gardens', opening: VITTORIA_FETE,
+        blurb: 'London, 1813. A Regency evening, after Vanity Fair. '
+          + 'It cannot be won.',
+      },
+      {
+        setting: 'paddock', name: 'Les Murray\'s Paddock',
+        opening: EVENING_SHADOWS,
+        blurb: 'Murray River, 1984. Walking meditatively among green timber. '
+          + 'Hard to lose.',
+      },
+    ];
 
     function playOn(table: Table): Play {
       return sharpPlays(table.outfit, table.conduct);
@@ -117,6 +147,19 @@ Putting on one frock takes off the other.
       return toggled(kept, garment, STARTING_DECK.length);
     }
 
+In the paddock anything may be worn with anything, or nothing at all.
+
+    function packing(
+      outfit: readonly Garment[], garment: Garment,
+    ): readonly Garment[] {
+      return toggled(outfit, garment, PADDOCK_WARDROBE.length);
+    }
+
+~example
+    packing([SHORTS], SUIT_TROUSERS).length === 2
+    packing([SHORTS], SHORTS).length === 0
+    VENUES.map(v => v.setting).join(' ') === 'vauxhall paddock'
+
 ~example
     wearing([], PLAIN_FROCK).length === 1
     wearing([PLAIN_FROCK, INDIA_SHAWL], SPRIGGED_MUSLIN).length === 2
@@ -148,7 +191,7 @@ the strings.
       return told(card.entry, 'Flavour') ?? card.flavour;
     }
 
-    function glossOf(card: Card): string {
+    function glossOf(card: Card): string | undefined {
       return told(card.entry, 'Gloss') ?? GLOSSES[card.id];
     }
 
@@ -160,9 +203,12 @@ the strings.
       return told(card.entry, 'Taking Fright') ?? FRIGHTS[card.id];
     }
 
+The paddock needs no glosses, so its cards have none.
+
 ~example
     flavourOf(GREEN_PURSE) === GREEN_PURSE.flavour
     glossOf(HINT) === GLOSSES['hint']
+    glossOf(SHORTS) === undefined
 
 A reader's mood is followed by what they made of the cards, so that the
 player can see why.
@@ -355,7 +401,13 @@ second list that could drift. Every picture recorded must be used
 somewhere, so a record left behind by a picture that was taken out
 fails the claim below.
 
-    const RECORDED: readonly Plate[] = [...PLATES, ...SKETCHES];
+    const RECORDED: readonly Plate[] = [
+      ...PLATES, ...SKETCHES, EVENING_SHADOWS,
+    ];
+
+    function opensWith(plate: Plate): readonly Venue[] {
+      return VENUES.filter(venue => venue.opening === plate);
+    }
 
     function cropsOf(plate: Plate): readonly Crop[] {
       return [
@@ -365,7 +417,8 @@ fails the claim below.
     }
 
     function usesOf(plate: Plate): readonly string[] {
-      const opening = plate === VITTORIA_FETE ? ['the opening picture'] : [];
+      const opening = opensWith(plate)
+        .map(venue => `the opening picture of ${venue.name}`);
       const cards = STARTING_DECK
         .filter(card => CROPS[card.id]?.plate === plate)
         .map(card => `the ${card.name} card`);
@@ -382,7 +435,7 @@ fails the claim below.
     }
 
     function shownWhole(plate: Plate): boolean {
-      return plate === VITTORIA_FETE || cropsOf(plate).some(crop => (
+      return opensWith(plate).length > 0 || cropsOf(plate).some(crop => (
         crop.width === plate.width && crop.height === plate.height
       ));
     }
@@ -394,6 +447,8 @@ fails the claim below.
     croppedOnScreen(BLUE_SPRIGS) && !shownWhole(BLUE_SPRIGS)
     shownWhole(THE_POST_BAG) && !croppedOnScreen(THE_POST_BAG)
     shownWhole(VITTORIA_FETE) && croppedOnScreen(VITTORIA_FETE)
+    usesOf(EVENING_SHADOWS).join() === OPENS_THE_PADDOCK
+    shownWhole(EVENING_SHADOWS) && !croppedOnScreen(EVENING_SHADOWS)
 
 ##Drawing
 
@@ -457,8 +512,9 @@ readers. A sketch is announced by its caption.
         button.append(
           newElement('strong', 'name', card.name),
           newElement('em', 'flavour', flavourOf(card)),
-          newElement('span', 'gloss', glossOf(card)),
         );
+        const gloss = glossOf(card);
+        if (gloss) button.append(newElement('span', 'gloss', gloss));
         hand.append(button);
       }
       return hand;
@@ -480,7 +536,8 @@ readers. A sketch is announced by its caption.
         newElement(
           'p', '', 'Plates: Los Angeles Public Library. Sketches: '
             + 'W. M. Thackeray, from the Internet Archive and Project '
-            + 'Gutenberg.',
+            + 'Gutenberg. Painting: H. J. Johnstone, Art Gallery of South '
+            + 'Australia, from Wikimedia Commons.',
         ),
         drawnButton('switch', 'About this game', () => go({ page: 'about' })),
       );
@@ -512,6 +569,21 @@ become a definition list, with addresses as links.
       return record;
     }
 
+A text the game quotes or was checked against is described, and linked
+to its record.
+
+    function drawnText(
+      title: string, lines: readonly string[], record: string,
+    ): HTMLElement {
+      const text = newElement('section', 'record', '');
+      text.append(newElement('h3', '', title));
+      for (const line of lines) text.append(newElement('p', 'line', line));
+      const link = newElement('a', '', record) as HTMLAnchorElement;
+      link.href = record;
+      text.append(link);
+      return text;
+    }
+
     function drawnAbout(go: (next: Partial<Table>) => void): HTMLElement {
       const scene = drawnScene('About this game', ABOUT);
       scene.append(
@@ -529,13 +601,10 @@ become a definition list, with addresses as links.
     ): HTMLElement {
       const scene = drawnScene('Provenance', PROVENANCE_INTRO);
       for (const plate of RECORDED) scene.append(drawnRecord(plate));
-      scene.append(newElement('h3', '', 'The text of the novel'));
-      for (const line of TEXT_SOURCE) {
-        scene.append(newElement('p', 'line', line));
-      }
-      const textLink = newElement('a', '', TEXT_RECORD) as HTMLAnchorElement;
-      textLink.href = TEXT_RECORD;
-      scene.append(textLink);
+      scene.append(
+        drawnText('The text of the novel', TEXT_SOURCE, TEXT_RECORD),
+        drawnText('The poem', POEM_SOURCE, POEM_RECORD),
+      );
       scene.append(
         drawnButton('switch', 'Back to About', () => go({ page: 'about' })),
         drawnButton('switch', 'Back to the game', () => go({ page: 'game' })),
@@ -551,13 +620,65 @@ the page.
       scenes[scenes.length - 1].scrollIntoView();
     }
 
+The game opens on a choice of setting. Each is offered as a card, its
+name and a line about it together, so that no line can be read as
+belonging to the setting beside it. Its picture waits until it is
+chosen.
+
+    function drawnChoice(go: (next: Partial<Table>) => void): HTMLElement {
+      const scene = drawnScene('Choose A Setting', []);
+      const hand = newElement('div', 'hand', '');
+      for (const venue of VENUES) {
+        const card = drawnButton(
+          'card', '', () => go({ setting: venue.setting }),
+        );
+        card.append(
+          newElement('strong', 'name', venue.name),
+          newElement('em', 'flavour', venue.blurb),
+        );
+        hand.append(card);
+      }
+      scene.append(hand);
+      return scene;
+    }
+
+A player can leave a setting for the choice at any point, and start
+again there.
+
+    function drawnLeaving(go: (next: Partial<Table>) => void): HTMLElement {
+      return drawnButton('switch', 'Choose another setting', () => go(OPENING));
+    }
+
+The paddock is one scene for dressing and one for the day. Nothing is
+asked between them.
+
+    function drawnPaddock(
+      table: Table, go: (next: Partial<Table>) => void,
+    ): readonly HTMLElement[] {
+      const scene = drawnScene('Les Murray\'s Paddock', PADDOCK_ARRIVAL);
+      scene.append(drawnPlate(EVENING_SHADOWS));
+      if (table.phase === 0) {
+        scene.append(
+          newElement('p', 'ask', 'What will you wear?'),
+          drawnCards(PADDOCK_WARDROBE, table.outfit, card => go({
+            outfit: packing(table.outfit, card),
+          })),
+          drawnButton('next', 'Go out', () => go({ phase: 1 })),
+        );
+        return [scene];
+      }
+      const day = drawnScene('The Day', paddockDay(table.outfit));
+      day.append(drawnButton('next', 'Play again', () => go(OPENING)));
+      return [scene, day];
+    }
+
     function drawnDressing(
       table: Table, go: (next: Partial<Table>) => void,
     ): HTMLElement {
       const scene = drawnScene('An Invitation', PROLOGUE);
       scene.append(drawnPlate(VITTORIA_FETE));
       for (const line of CAST) scene.append(newElement('p', 'line', line));
-      const ready = dressed(table.outfit);
+      const ready = oneFrock(table.outfit);
       const enter = drawnButton(
         'next', ready ? 'Enter the Gardens' : 'One must wear a frock',
         () => go({ phase: 1 }),
@@ -615,6 +736,16 @@ beat at a time.
         stage.replaceChildren(drawnProvenance(go));
         return;
       }
+      if (table.setting === null) {
+        stage.replaceChildren(drawnChoice(go), drawnCredits(go));
+        return;
+      }
+      if (table.setting === 'paddock') {
+        stage.replaceChildren(
+          ...drawnPaddock(table, go), drawnLeaving(go), drawnCredits(go),
+        );
+        return;
+      }
       stage.replaceChildren(table.phase === 0
         ? drawnDressing(table, go)
         : drawnScene('The Gardens', gardensLines(table)));
@@ -634,6 +765,7 @@ beat at a time.
       }
 
       stage.append(
+        drawnLeaving(go),
         drawnButton(
           'switch', table.numbers ? 'Hide the numbers' : 'Show the numbers',
           () => go({ numbers: !table.numbers }),
@@ -652,15 +784,17 @@ beat at a time.
     const WARM: Reading = { approval: 6, notice: 6 };
 
     const WELL_PLAYED: Table = {
-      phase: 2, outfit: [SPRIGGED_MUSLIN, INDIA_SHAWL],
+      setting: 'vauxhall', phase: 2, outfit: [SPRIGGED_MUSLIN, INDIA_SHAWL],
       conduct: [ASK_ABOUT_INDIA, HEAR_IT_AGAIN], numbers: false, page: 'game',
     };
 
     const PLAINLY: Table = {
-      ...OPENING, phase: 2, outfit: [PLAIN_FROCK],
+      ...OPENING, setting: 'vauxhall', phase: 2, outfit: [PLAIN_FROCK],
     };
 
     const FLUSTERED: Table = { ...PLAINLY, conduct: [HINT] };
+
+    const OPENS_THE_PADDOCK = 'the opening picture of Les Murray\'s Paddock';
 
 #References
     #Society
@@ -671,6 +805,7 @@ beat at a time.
     #Lieutenant Osborne
     #Vauxhall Gardens
     #Vauxhall Narration
+    #Les Murray Paddock
     #Fashion Plates
     #Pencil Sketches
     #Colophon

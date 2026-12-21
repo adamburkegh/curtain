@@ -107,17 +107,21 @@ plays.
       return subsets(STARTING_DECK)
         .flatMap(choice => conversations()
           .map(conduct => sharpPlays(choice, conduct)))
-        .filter(play => allowed(VAUXHALL_PHASES, play));
+        .filter(vauxhallAllows);
+    }
+
+    function vauxhallAllows(play: Play): boolean {
+      return allowed(oneFrock, VAUXHALL_PHASES, play);
     }
 
 ~example
     conversations().length === 86
     vauxhallPlays().length === 688
-    vauxhallPlays().every(play => dressed(play.outfit))
-    !allowed(VAUXHALL_PHASES, sharpPlays([SPRIGGED_MUSLIN], FOUR_CARDS))
-    !allowed(VAUXHALL_PHASES, sharpPlays([SPRIGGED_MUSLIN], TWICE))
-    !allowed(VAUXHALL_PHASES, sharpPlays([INDIA_SHAWL], []))
-    !allowed(VAUXHALL_PHASES, sharpPlays(STARTING_DECK, []))
+    vauxhallPlays().every(play => oneFrock(play.outfit))
+    !vauxhallAllows(sharpPlays([SPRIGGED_MUSLIN], FOUR_CARDS))
+    !vauxhallAllows(sharpPlays([SPRIGGED_MUSLIN], TWICE))
+    !vauxhallAllows(sharpPlays([INDIA_SHAWL], []))
+    !vauxhallAllows(sharpPlays(STARTING_DECK, []))
 
 ##The Walk
 

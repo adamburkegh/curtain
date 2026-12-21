@@ -62,6 +62,19 @@ frock offends least and delights nobody.
 Every card needs player-facing text and an id no other card shares.
 These are the checks most likely to catch a careless addition.
 
+An evening in this set asks for exactly one frock. Wraps and ornaments
+are optional, and the station is no garment a lady chooses.
+
+    function oneFrock(outfit: readonly Garment[]): boolean {
+      return outfit.filter(g => g.kind === 'frock').length === 1;
+    }
+
+~example
+    oneFrock([PLAIN_FROCK])
+    oneFrock([SPRIGGED_MUSLIN, INDIA_SHAWL, WHITE_CORNELIAN])
+    !oneFrock([INDIA_SHAWL, WHITE_CORNELIAN])
+    !oneFrock([PLAIN_FROCK, SPRIGGED_MUSLIN])
+
 ~example
     EVENING_DRESS.length === 4
     EVENING_DRESS.filter(g => g.kind === 'frock').length === 2
