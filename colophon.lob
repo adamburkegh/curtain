@@ -15,7 +15,7 @@ The game carries a version, major and minor, kept here so that the
 About page and the folder it is published under on the web say the same
 thing. It stays below 1 while the game is only its tutorial.
 
-    const VERSION = '0.2';
+    const VERSION = '0.3';
 
     const ABOUT: readonly string[] = [
       'Vauxhall Gardens is the first evening of Curtain, a card game about '
